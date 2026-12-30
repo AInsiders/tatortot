@@ -284,3 +284,8 @@ select { width: 100%; min-height: 43px; background: #120d18; color: #f0e7f8; bor
   :root:not([data-motion-override]) { scroll-behavior: auto; }
   :root:not([data-motion-override]) *, :root:not([data-motion-override]) *::before, :root:not([data-motion-override]) *::after { animation: none !important; transition: none !important; }
 }
+@media (forced-colors: active) {
+  #hero-word, .hero[data-settled] .word-period { color: CanvasText; background: none; }
+  .glass { backdrop-filter: none; }
+  .nav a[aria-current], .roster-card[aria-pressed="true"], .tool-button[aria-pressed="true"] { outline: 1px solid Highlight; outline-offset: -2px; }
+}

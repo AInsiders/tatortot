@@ -208,8 +208,8 @@ function initRoster() {
 
 document.querySelectorAll('[data-icon]').forEach((item) => { item.innerHTML = icon(item.dataset.icon); });
 initPreferences();
-initHero();
 initNavigation();
 initRoster();
 initPlayground();
 initGenerator();
+initHero();

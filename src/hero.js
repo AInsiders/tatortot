@@ -18,6 +18,8 @@ const staging = [
 
 const between = (min, max) => min + Math.random() * (max - min);
 const clamp = (value, max) => Math.max(-max, Math.min(max, value));
+const wordDuration = 60;
+const revealDuration = revealWords.length * wordDuration;
 
 export function initHero() {
   const hero = document.querySelector('.hero');
@@ -41,6 +43,7 @@ export function initHero() {
   let lastArt = 0;
   let revealStart;
   let revealTimer;
+  let nextWord;
   let messageTimer;
   let scroll = 0;
   let driftX = 0;
@@ -85,15 +88,18 @@ export function initHero() {
   function updateWord() {
     if (revealStart === undefined) return;
     const elapsed = performance.now() - revealStart;
-    const index = Math.floor(elapsed / 60);
-    if (index >= revealWords.length) {
+    if (elapsed >= revealDuration) {
       settle(true);
       return;
     }
-    if (word.textContent !== revealWords[index]) word.textContent = revealWords[index];
+    const scheduledIndex = Math.floor(elapsed / wordDuration);
+    if (nextWord <= scheduledIndex) word.textContent = revealWords[nextWord++];
     clearTimeout(revealTimer);
-    const remaining = revealStart + (index + 1) * 60 - performance.now();
-    revealTimer = setTimeout(updateWord, Math.max(1, Math.ceil(remaining)));
+    const sinceStart = performance.now() - revealStart;
+    const remaining = revealDuration - sinceStart;
+    // Recover from a delayed frame without dropping a word or moving the ending.
+    const nextDelay = nextWord <= scheduledIndex ? 17 : nextWord * wordDuration - sinceStart;
+    revealTimer = setTimeout(updateWord, Math.max(1, Math.ceil(Math.min(remaining, nextDelay))));
   }
 
   function runReveal(fromButton = false) {
@@ -107,6 +113,7 @@ export function initHero() {
     announcement.textContent = '';
     hero.removeAttribute('data-settled');
     if (fromButton) beep();
+    nextWord = 0;
     revealStart = performance.now();
     updateWord();
   }
