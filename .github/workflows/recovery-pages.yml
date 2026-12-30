@@ -11,7 +11,7 @@ permissions:
 jobs:
   publish:
     if: github.ref == 'refs/heads/main'
-    runs-on: tatortot-pages-release-49af
+    runs-on: [self-hosted, tatortot-pages-release-49af]
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
