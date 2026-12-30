@@ -24,6 +24,12 @@ function updateMotion() {
   window.dispatchEvent(new Event('lab-motion'));
 }
 
+export function initDisplayPreferences() {
+  root.toggleAttribute('data-solid', solid);
+  systemMotion.addEventListener('change', updateMotion);
+  updateMotion();
+}
+
 export function beep(effect = 'tap') {
   if (!sound) return;
   try {
@@ -78,13 +84,11 @@ export function initPreferences() {
     beep();
   });
   solidControl.checked = solid;
-  root.toggleAttribute('data-solid', solid);
   solidControl.addEventListener('change', () => {
     solid = solidControl.checked;
     save('solid', String(solid));
     root.toggleAttribute('data-solid', solid);
     beep();
   });
-  systemMotion.addEventListener('change', updateMotion);
-  updateMotion();
+  initDisplayPreferences();
 }

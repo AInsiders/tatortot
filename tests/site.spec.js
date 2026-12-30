@@ -268,10 +268,40 @@ test('mobile generator keeps the preview visible and defers full-size art until 
   await context.close();
 });
 
+test('Tot Files routes load directly, survive refresh, and fit compact screens', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 690 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./#guide');
+  await page.getByRole('link', { name: /How to make tots/ }).click();
+  await expect(page).toHaveURL(/\/recipe\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('How to make tots.');
+  await expect(page.getByRole('heading', { name: 'Ingredients' })).toBeVisible();
+  await expect.poll(() => page.locator('.recipe-hero img').evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Method' })).toBeVisible();
+  const nav = page.getByRole('navigation', { name: 'Tot Files', exact: true });
+  await nav.getByRole('link', { name: 'History' }).click();
+  await expect(page).toHaveURL(/\/history\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('A short history of tots.');
+  await expect(nav.getByRole('link', { name: 'History' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('link', { name: 'Minnesota Historical Society' })).toBeVisible();
+  await page.reload();
+  await nav.getByRole('link', { name: 'Crunch science' }).click();
+  await expect(page).toHaveURL(/\/science\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Anatomy of a crunch.');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await page.getByRole('link', { name: 'All Tot Files' }).click();
+  await expect(page).toHaveURL(/#guide$/);
+  await expect(page.getByRole('heading', { name: 'The Tot Files.' })).toBeVisible();
+});
+
 test('passes automated accessibility checks', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
   await page.getByRole('button', { name: 'Display settings' }).click();
   const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
+  await page.goto('./recipe/');
+  const recipe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(recipe.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
 });

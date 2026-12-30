@@ -181,6 +181,15 @@ input[type="number"]:disabled { opacity: .55; }
 .variant-fields label { font-size: .75rem; }
 .generator-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .generator-note { color: var(--muted); font-size: .8rem; }
+.guide-section { background: radial-gradient(ellipse at 10% 0%,#43225978,transparent 64%),#110d17; }
+.guide-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 13px; }
+.guide-card { position: relative; min-height: 154px; display: grid; align-content: center; gap: 8px; padding: 22px 52px 22px 21px; background: #21162a; border: 1px solid #4d395e; border-radius: 13px; transition: background .2s, border-color .2s, transform .2s; }
+.guide-card:nth-child(2) { background: #261821; }
+.guide-card:nth-child(3) { background: #1d172d; }
+.guide-card:hover { transform: translateY(-3px); border-color: #9771b6; background: #302039; }
+.guide-card h3 { font-size: clamp(1.21rem,2.2vw,1.88rem); line-height: 1.08; letter-spacing: -.045em; }
+.guide-card p { color: #d3c4df; font-size: .87rem; line-height: 1.45; }
+.guide-arrow { position: absolute; top: 17px; right: 16px; display: grid; place-items: center; width: 31px; height: 31px; border: 1px solid #765696; border-radius: 50%; color: #e5beff; }
 .about-section { overflow: clip; background: radial-gradient(ellipse at 72% 53%,#4e265b65,transparent 54%),linear-gradient(113deg,#16101e,#170e1c); }
 .about-grid { display: grid; grid-template-columns: 1fr .8fr; align-items: center; gap: 48px; }
 .about-section em { font-style: normal; }
@@ -206,7 +215,7 @@ input[type="number"]:disabled { opacity: .55; }
   .nav a { padding-inline: .70rem; }
   .chamber { right: -8%; }
 }
-@media (max-width: 800px) {
+@media (max-width: 900px) {
   .width { width: calc(100% - 42px); }
   .header-inner { width: calc(100% - 38px); height: 68px; grid-template-columns: 1fr auto; }
   .nav { display: none; position: absolute; top: 62px; right: 0; width: min(245px, calc(100vw - 38px)); border-radius: 14px; padding: 6px; }
@@ -274,6 +283,8 @@ input[type="number"]:disabled { opacity: .55; }
   .arena-keyboard { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .field input[type="range"], .field select { min-height: 44px; }
   .generator-grid, .about-grid { grid-template-columns: 1fr; }
+  .guide-grid { grid-template-columns: 1fr; }
+  .guide-card { min-height: 113px; padding-block: 17px; }
   .generator-preview { position: sticky; z-index: 2; top: calc(69px + env(safe-area-inset-top)); height: var(--mobile-preview-height); min-height: 0; align-self: start; box-shadow: 0 9px 17px #0e091793; }
   .generator-preview canvas { position: absolute; inset: 0; max-height: none; }
   .generator-form :is(input,select,button,summary) { scroll-margin-top: var(--mobile-preview-height); }

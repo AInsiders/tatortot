@@ -70,7 +70,7 @@ function initNavigation() {
       menu.focus();
     }
   });
-  matchMedia('(max-width: 800px)').addEventListener('change', () => setMenu(false));
+  matchMedia('(max-width: 900px)').addEventListener('change', () => setMenu(false));
 
   let pending = false;
   let active;

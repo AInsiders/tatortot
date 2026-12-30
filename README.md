@@ -26,6 +26,10 @@ The browser suite exercises the 50-word schedule with a controlled clock, respon
 
 Choose a family with the main controls, then open **Fine-tune variants** to enter a number from 1 to 1,024. Each expression, accessory, and factory bay has its own 1,024 variants. The crispiness slider has 1,024 fine-tune levels. **Randomize** rolls a new recipe. **Download JPEG** exports a square portrait of the centered tot on the inspection stage in your chosen factory bay. The export uses the recipe selected when you tap.
 
+## The Tot Files
+
+The site has three directly addressable reading pages with sources in each article. [How to make tots](https://ainsiders.github.io/tatortot/recipe/), [a short history](https://ainsiders.github.io/tatortot/history/), and [crunch science](https://ainsiders.github.io/tatortot/science/).
+
 ## GitHub Pages
 
 The workflow in [`.github/workflows/pages.yml`](.github/workflows/pages.yml) runs the browser suite, builds the site with the Pages-reported repository base path, and deploys the result. The repository's Pages source is GitHub Actions. Links are ordinary section anchors, so URLs such as [Tot Factory](https://ainsiders.github.io/tatortot/#generator) work on refresh.
@@ -51,6 +55,15 @@ The [factory bay](public/factory-bay.webp) and its [phone-size version](public/f
 <summary>Factory backdrop generation prompt</summary>
 
 Use case: stylized-concept. Asset: square cinematic background plate for a portrait booth inside a premium futuristic TatorTot food factory. Render a real industrial snack production floor as cinematic photorealistic 3D concept art: a centered round brushed-metal inspection platform near the foreground with its elliptical standing surface centered horizontally at 50% and vertically at 80% of the square. The whole top of the platform is visible, its outer ring softly illuminated, with clean floor margins beneath. Strong symmetrical vanishing point and clear open negative space through the middle to insert a centered golden tater-tot character later. At the sides and in the background, clearly recognizable stainless-steel conveyor belts with parallel rollers, factory safety rails, compact robotic assembly arms parked out of the middle, ribbed industrial walls, grates and overhead light channels, hygienic modern food plant. Rich deep charcoal, graphite, subdued violet ambient light, small warm amber and crimson practical details. Midtone visibility to read the manufacturing machinery and architecture, controlled lens softness in the distance, fine material detail, restrained atmosphere, balanced cinematic lighting. Nearly neutral light on the empty central platform so the renderer can tint it later. Keep the central platform empty and unobstructed. Eye-level centered camera with a very small downward pitch to see the platform and conveyor geometry. Full-bleed square composition; important elements well inside borders so it still reads in a square print. No character, food, tater tot, people, text, typography, logos, labels, watermark, smoke covering the conveyors, overexposed flares, or objects standing on the center platform.
+
+</details>
+
+The [recipe artwork](public/tots-recipe.webp) and its [phone-size version](public/tots-recipe-mobile.webp) use built-in ImageGen artwork.
+
+<details>
+<summary>Recipe artwork generation prompt</summary>
+
+Use case: photorealistic-natural. Asset: editorial food photograph for a practical homemade baked tater tot recipe. A generous shallow black ceramic plate with 14 golden-brown American tater tots, clearly short rounded cylinders with flat ends and rough, distinct oven-crisped shredded potato bits along the sides. Several on their side, a few upright, one naturally broken open to show pale shredded potato. Small dark ramekin of ketchup partly visible near the far edge and a few optional green chive flecks. The photo is on a dark charcoal countertop, premium editorial setting, soft sidelight warm gold on the food and faint violet and crimson reflections behind, simple tight composition. Three-quarter view near the tabletop with sharp appetizing crisp texture on foreground food, shallow but practical focus. Landscape near 4:3 composition with generous crop margins. No faces on the tater tots, limbs, fried hash brown patties, whole potatoes, fries, people, clutter, words, typography, logos or watermark.
 
 </details>
 
