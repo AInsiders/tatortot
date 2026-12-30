@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#100b18" />
+    <meta name="description" content="Customize a tater tot and download a print-ready JPEG." />
+    <link rel="icon" href="/tatortot/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://ainsiders.github.io/tatortot/factory/" />
+    <title>Tot Factory — TatorTot</title>
+    <script type="module" crossorigin src="/tatortot/assets/factory-wKXg9yoL.js"></script>
+    <link rel="modulepreload" crossorigin href="/tatortot/assets/shell-DLKCBdcP.js">
+    <link rel="modulepreload" crossorigin href="/tatortot/assets/tot-art-JM_rm9Sm.js">
+    <link rel="stylesheet" crossorigin href="/tatortot/assets/shell-0th2gMd5.css">
+    <link rel="stylesheet" crossorigin href="/tatortot/assets/factory-DQO1rD7E.css">
+  </head>
+  <body class="inner-page">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="progress" aria-hidden="true"></div>
+    <header class="site-header" id="top">
+      <div class="header-inner">
+        <a class="brand" href="/tatortot/" aria-label="TatorTot home">
+          <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#bd97ff"/><path d="M11 13v10c0 3 3.1 5 7 5s7-2 7-5V13m0 0c0 2.6-3.1 4.5-7 4.5s-7-1.9-7-4.5 3.1-4.5 7-4.5 7 1.9 7 4.5ZM15 21v2m6-2v2" fill="none" stroke="#180f27" stroke-width="1.65" stroke-linecap="round"/></svg>
+          <span>TatorTot<span class="brand-period">.</span></span>
+        </a>
+        <nav class="nav glass" id="site-nav" aria-label="Main">
+          <a href="/tatortot/">Home</a><a href="/tatortot/factory/" aria-current="page">Factory</a><a href="/tatortot/tots/">The Tots</a><a href="/tatortot/files/">Tot Files</a><a href="/tatortot/about/">About</a>
+        </nav>
+        <div class="header-actions">
+          <button class="icon-button glass" id="sound-toggle" aria-label="Sound effects" aria-pressed="false"></button>
+          <button class="icon-button glass" id="settings-toggle" aria-label="Display settings" aria-expanded="false" aria-controls="settings"></button>
+          <button class="icon-button glass" id="menu-toggle" aria-label="Navigation menu" aria-expanded="false" aria-controls="site-nav"></button>
+        </div>
+        <div class="settings glass" id="settings" hidden>
+          <p class="control-title">Display settings</p>
+          <label for="motion-setting">Animation</label><select id="motion-setting"><option value="system">Follow system</option><option value="full">Full motion</option><option value="reduce">Reduced motion</option></select>
+          <label class="check-label"><input type="checkbox" id="solid-setting"> Reduce transparency</label>
+        </div>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="factory-page width" id="generator" aria-labelledby="generator-title">
+        <header class="factory-heading">
+          <h1 id="generator-title">Tot Factory<span>.</span></h1>
+          <p>Create your tot and download a print-ready JPEG.</p>
+        </header>
+        <div class="factory-workspace">
+          <div class="factory-preview">
+            <div class="portrait-frame"><canvas id="generator-canvas" width="768" height="768" role="img" aria-label="Your custom tot preview"></canvas></div>
+            <div class="factory-toolbar">
+              <button class="button button-secondary" id="randomize" type="button"><span data-icon="shuffle"></span> Shuffle</button>
+              <button class="button button-primary" id="download" type="button"><span data-icon="download"></span> <span class="download-label">Download JPEG</span></button>
+            </div>
+          </div>
+          <form class="factory-form" id="generator-form">
+            <div class="factory-tabs" role="tablist" aria-label="Customize your tot">
+              <button id="face-tab" type="button" role="tab" aria-selected="true" aria-controls="face-panel">Face</button>
+              <button id="gear-tab" type="button" role="tab" aria-selected="false" aria-controls="gear-panel" tabindex="-1">Gear</button>
+              <button id="finish-tab" type="button" role="tab" aria-selected="false" aria-controls="finish-panel" tabindex="-1">Finish</button>
+              <button id="print-tab" type="button" role="tab" aria-selected="false" aria-controls="print-panel" tabindex="-1">Print</button>
+            </div>
+            <div id="face-panel" role="tabpanel" aria-labelledby="face-tab" class="factory-panel face-panel">
+              <details class="face-section" name="face-part" open>
+                <summary>Eyes</summary>
+                <div class="face-fields">
+                  <div class="field face-style"><div class="field-caption"><label for="eye-style">Eye style</label><button type="button" class="browse-options" data-browse="eyeStyle" aria-label="Browse previews for eyes">Browse previews</button></div><select id="eye-style" name="eyeStyle"><option value="round">Round</option><option value="oval">Tall oval</option><option value="half">Sleepy</option><option value="wide">Wide awake</option><option value="spiral">Spiral</option><option value="sparkle">Starry</option><option value="switch">Side-eye</option><option value="wink">Wink</option><option value="close">Closed</option></select></div>
+                  <div class="feature-color"><label for="eye-color">Iris color</label><input type="color" id="eye-color" name="eyeColor" value="#34233f" data-face-part="eye" /><output for="eye-color" aria-hidden="true">#34233f</output></div>
+                  <div class="feature-ranges"><div class="field"><div class="field-caption"><label for="eye-size">Size</label><output for="eye-size" aria-hidden="true">100%</output></div><input type="range" id="eye-size" name="eyeSize" min="60" max="150" value="100" data-face-part="eye" data-unit="%" /></div><div class="field"><div class="field-caption"><label for="eye-spacing">Spacing</label><output for="eye-spacing" aria-hidden="true">100%</output></div><input type="range" id="eye-spacing" name="eyeSpacing" min="65" max="140" value="100" data-face-part="eye" data-unit="%" /></div><div class="field"><div class="field-caption"><label for="eye-height">Height</label><output for="eye-height" aria-hidden="true">0px</output></div><input type="range" id="eye-height" name="eyeHeight" min="-14" max="14" value="0" data-face-part="eye" data-unit="px" /></div><div class="field"><div class="field-caption"><label for="eye-look">Gaze</label><output for="eye-look" aria-hidden="true">0%</output></div><input type="range" id="eye-look" name="eyeLook" min="-100" max="100" value="0" data-face-part="eye" data-unit="%" /></div></div>
+                </div>
+              </details>
+              <details class="face-section" name="face-part">
+                <summary>Eyebrows</summary>
+                <div class="face-fields">
+                  <div class="field face-style"><div class="field-caption"><label for="brow-style">Eyebrow style</label><button type="button" class="browse-options" data-browse="browStyle" aria-label="Browse previews for eyebrows">Browse previews</button></div><select id="brow-style" name="browStyle"><option value="soft">Soft arch</option><option value="straight">Straight</option><option value="arched">High arch</option><option value="angry">Angled</option><option value="wave">Wavy</option><option value="thick">Bold</option><option value="dots">Dotted</option><option value="none">No eyebrows</option></select></div>
+                  <div class="feature-color"><label for="brow-color">Color</label><input type="color" id="brow-color" name="browColor" value="#562837" data-face-part="brow" /><output for="brow-color" aria-hidden="true">#562837</output></div>
+                  <div class="feature-ranges"><div class="field"><div class="field-caption"><label for="brow-size">Size</label><output for="brow-size" aria-hidden="true">100%</output></div><input type="range" id="brow-size" name="browSize" min="50" max="160" value="100" data-face-part="brow" data-unit="%" /></div><div class="field"><div class="field-caption"><label for="brow-height">Height</label><output for="brow-height" aria-hidden="true">0px</output></div><input type="range" id="brow-height" name="browHeight" min="-14" max="14" value="0" data-face-part="brow" data-unit="px" /></div><div class="field"><div class="field-caption"><label for="brow-angle">Tilt</label><output for="brow-angle" aria-hidden="true">0°</output></div><input type="range" id="brow-angle" name="browAngle" min="-30" max="30" value="0" data-face-part="brow" data-unit="°" /></div><div class="field"><div class="field-caption"><label for="brow-width">Width</label><output for="brow-width" aria-hidden="true">100%</output></div><input type="range" id="brow-width" name="browWidth" min="65" max="145" value="100" data-face-part="brow" data-unit="%" /></div></div>
+                </div>
+              </details>
+              <details class="face-section" name="face-part">
+                <summary>Mouth</summary>
+                <div class="face-fields">
+                  <div class="field face-style"><div class="field-caption"><label for="mouth-style">Mouth style</label><button type="button" class="browse-options" data-browse="mouthStyle" aria-label="Browse previews for mouth">Browse previews</button></div><select id="mouth-style" name="mouthStyle"><option value="grin">Big grin</option><option value="smile">Smile</option><option value="o">Surprised</option><option value="frown">Frown</option><option value="flat">Flat</option><option value="yell">Shout</option><option value="smirk">Smirk</option><option value="tooth">Toothy grin</option><option value="cat">Cat mouth</option><option value="none">No mouth</option></select></div>
+                  <div class="feature-color"><label for="mouth-color">Color</label><input type="color" id="mouth-color" name="mouthColor" value="#49243c" data-face-part="mouth" /><output for="mouth-color" aria-hidden="true">#49243c</output></div>
+                  <div class="feature-ranges"><div class="field"><div class="field-caption"><label for="mouth-size">Size</label><output for="mouth-size" aria-hidden="true">100%</output></div><input type="range" id="mouth-size" name="mouthSize" min="55" max="145" value="100" data-face-part="mouth" data-unit="%" /></div><div class="field"><div class="field-caption"><label for="mouth-height">Height</label><output for="mouth-height" aria-hidden="true">0px</output></div><input type="range" id="mouth-height" name="mouthHeight" min="-15" max="15" value="0" data-face-part="mouth" data-unit="px" /></div><div class="field"><div class="field-caption"><label for="mouth-width">Width</label><output for="mouth-width" aria-hidden="true">100%</output></div><input type="range" id="mouth-width" name="mouthWidth" min="65" max="140" value="100" data-face-part="mouth" data-unit="%" /></div><div class="field"><div class="field-caption"><label for="mouth-angle">Tilt</label><output for="mouth-angle" aria-hidden="true">0°</output></div><input type="range" id="mouth-angle" name="mouthAngle" min="-28" max="28" value="0" data-face-part="mouth" data-unit="°" /></div></div>
+                </div>
+              </details>
+            </div>
+            <div id="gear-panel" role="tabpanel" aria-labelledby="gear-tab" class="factory-panel" hidden>
+              <div class="field"><div class="field-caption"><label for="accessory">Accessory</label><button type="button" class="browse-options" data-browse="accessory" aria-label="Browse previews for accessory">Browse previews</button></div><select name="accessory" id="accessory">
+                <option value="none">Bare tot</option><option value="visor">Cyber shades</option><option value="antenna">Satellite aerial</option><option value="bow">Formal bow tie</option><option value="crown">Fryer royalty</option><option value="halo">Suspicious halo</option><option value="cap">Night-shift cap</option><option value="headphones">Crunch headphones</option><option value="beanie">Knit beanie</option><option value="goggles">Lab goggles</option><option value="scarf">Winter scarf</option><option value="badge">Specimen badge</option><option value="flower">Tiny flower</option><option value="chef">Chef hat</option>
+              </select></div>
+              <div class="feature-color"><label for="accessory-color">Gear color</label><input type="color" id="accessory-color" name="accessoryColor" value="#d1a0fc" /><output for="accessory-color" aria-hidden="true">#d1a0fc</output></div>
+              <label class="check-label"><input type="checkbox" name="accessoryCustomColor" /> Use my gear color</label>
+              <div class="field"><div class="field-caption"><label for="accessory-size">Accessory size</label><output for="accessory-size" aria-hidden="true">100%</output></div><input type="range" id="accessory-size" name="accessorySize" min="65" max="145" value="100" data-unit="%" /></div>
+              <details class="variant-controls">
+                <summary>Fine-tune the accessory <span>1,024 variants each</span></summary>
+                <div class="variant-inner variant-fields">
+                  <div class="field"><label for="accessory-variant">Accessory variant</label><input id="accessory-variant" name="accessoryVariant" type="number" inputmode="numeric" min="1" max="1024" step="1" value="1" /></div>
+                </div>
+              </details>
+            </div>
+            <div id="finish-panel" role="tabpanel" aria-labelledby="finish-tab" class="factory-panel" hidden>
+              <div class="field"><div class="field-caption"><label for="shape">Shape</label><button type="button" class="browse-options" data-browse="shape" aria-label="Browse previews for shape">Browse previews</button></div><select id="shape" name="shape"><option value="classic">Classic cylinder</option><option value="barrel">Wide barrel</option><option value="tall">Tall cylinder</option><option value="mini">Short stack</option></select></div>
+              <div class="field"><div class="field-caption"><label for="seasoning">Seasoning</label><button type="button" class="browse-options" data-browse="seasoning" aria-label="Browse previews for seasoning">Browse previews</button></div><select id="seasoning" name="seasoning"><option value="none">Plain</option><option value="salt">Sea salt</option><option value="paprika">Smoked paprika</option><option value="herb">Garden herbs</option><option value="pepper">Cracked pepper</option></select></div>
+              <div class="field"><div class="field-caption"><label for="crispiness">Crispiness</label><button type="button" class="browse-options" data-browse="crispVariant" aria-label="Browse previews for crispiness">Browse previews</button><output id="crisp-value" for="crispiness" aria-hidden="true">72%</output></div><input name="crispiness" id="crispiness" type="range" min="0" max="100" value="72" step="1" aria-valuetext="72%" /></div>
+              <details class="variant-controls">
+                <summary>Fine-tune the crust <span>1,024 levels</span></summary>
+                <div class="variant-inner variant-fields"><div class="field"><label for="crisp-variant">Crispiness variant</label><input id="crisp-variant" name="crispVariant" type="number" inputmode="numeric" min="1" max="1024" step="1" value="738" /></div></div>
+              </details>
+            </div>
+            <div id="print-panel" role="tabpanel" aria-labelledby="print-tab" class="factory-panel" hidden>
+              <div class="field"><div class="field-caption"><label for="format">Print size</label><button type="button" class="browse-options" data-browse="format" aria-label="Browse previews for print format">Browse previews</button></div><select id="format" name="format"><option value="square">Square · 1,536 × 1,536 px</option><option value="portrait">4 × 6 in portrait · 1,200 × 1,800 px</option><option value="landscape">6 × 4 in landscape · 1,800 × 1,200 px</option></select></div>
+              <div class="field"><div class="field-caption"><label for="portrait-scale">Tot size</label><output id="portrait-scale-value" aria-hidden="true">100%</output></div><input id="portrait-scale" name="portraitScale" type="range" min="65" max="115" value="100" step="5" aria-valuetext="100%" /></div>
+              <div class="field"><div class="field-caption"><label for="tilt">Tilt</label><output id="tilt-value" aria-hidden="true">0°</output></div><input id="tilt" name="tilt" type="range" min="-25" max="25" value="0" aria-valuetext="0 degrees" /></div>
+              <p class="print-help">The JPEG uses the same violet studio backdrop as the preview.</p>
+            </div>
+            <div class="factory-form-footer">
+              <p id="generator-status" role="status"></p>
+              <button id="undo-shuffle" type="button" class="factory-text-button" hidden>Undo shuffle</button>
+              <button id="reset-factory" type="button" class="factory-text-button">Reset</button>
+            </div>
+          </form>
+        </div>
+      </section>
+      <dialog class="style-library" id="style-library" aria-labelledby="style-library-title">
+        <header class="library-header">
+          <h2 id="style-library-title">Browse previews</h2>
+          <button class="button button-secondary library-close" type="button" aria-label="Close previews" data-library-close autofocus><span data-icon="close"></span></button>
+        </header>
+        <div class="library-tools">
+          <div class="field" data-library-family-field><label for="library-family">Style family</label><select id="library-family"></select></div>
+          <form class="field library-jump"><label for="library-number">Jump to variant</label><div><input id="library-number" type="number" inputmode="numeric" min="1" max="1024" value="1" required /><button class="button button-secondary" type="submit">Go</button></div></form>
+        </div>
+        <div class="library-grid" aria-label="Style previews"></div>
+        <footer class="library-pagination">
+          <button class="button button-secondary" type="button" data-library-prev>Previous</button>
+          <p class="library-count" aria-live="polite"></p>
+          <button class="button button-secondary" type="button" data-library-next>Next</button>
+        </footer>
+      </dialog>
+    </main>
+    <footer class="site-footer"><div class="width footer-inner"><a class="footer-brand" href="/tatortot/">TatorTot<span>.</span></a><a href="/tatortot/factory/" class="back-top">Tot Factory</a></div></footer>
+  </body>
+</html>
