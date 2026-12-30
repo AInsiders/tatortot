@@ -22,6 +22,7 @@ function initNavigation() {
   const header = document.querySelector('.site-header');
 
   function setMenu(open) {
+    if (menu.hasChildNodes() && nav.hasAttribute('data-open') === open) return;
     nav.toggleAttribute('data-open', open);
     menu.setAttribute('aria-expanded', String(open));
     menu.innerHTML = icon(open ? 'close' : 'menu');
@@ -33,15 +34,21 @@ function initNavigation() {
   settingsButton.innerHTML = icon('settings');
   settingsButton.title = 'Display settings';
   setMenu(false);
-  menu.addEventListener('click', () => {
+  menu.addEventListener('click', (event) => {
     setMenu(!nav.hasAttribute('data-open'));
     setSettings(false);
+    if (nav.hasAttribute('data-open') && event.detail === 0) links[0].focus();
     beep();
   });
-  settingsButton.addEventListener('click', () => {
+  settingsButton.addEventListener('click', (event) => {
     setSettings(settings.hidden);
     setMenu(false);
+    if (!settings.hidden && event.detail === 0) settings.querySelector('select').focus();
     beep();
+  });
+  document.addEventListener('focusin', (event) => {
+    if (!nav.contains(event.target) && event.target !== menu) setMenu(false);
+    if (!settings.contains(event.target) && event.target !== settingsButton) setSettings(false);
   });
   links.forEach((link) => {
     link.addEventListener('click', () => {
@@ -125,6 +132,7 @@ function initRoster() {
   let frame;
   let visible = false;
   let tapped = 0;
+  let restoreTimer;
 
   const cards = specimens.map((tot, index) => {
     const card = document.createElement('button');
@@ -146,6 +154,10 @@ function initRoster() {
       tapped = performance.now();
       select(index);
       paint(tapped);
+      if (reducedMotion()) {
+        clearTimeout(restoreTimer);
+        restoreTimer = setTimeout(() => paint(performance.now()), 560);
+      }
       status.textContent = tot.name + '. ' + bio.textContent + ' Origin report. ' + tot.origin;
       beep();
     });
@@ -189,7 +201,10 @@ function initRoster() {
     if (!visible) {
       cancelAnimationFrame(frame);
       frame = undefined;
-    } else animate();
+    } else {
+      paint(performance.now());
+      animate();
+    }
   }).observe(roster);
   window.addEventListener('lab-motion', () => {
     if (reducedMotion()) {
@@ -200,9 +215,8 @@ function initRoster() {
   });
   document.addEventListener('visibilitychange', animate);
   select(selected);
-  paint(0);
   artReady.then(() => {
-    paint(performance.now());
+    if (visible) paint(performance.now());
     const canvas = document.querySelector('#about-tot');
     drawTot(canvas.getContext('2d'), 180, 216, 352, specimens[8]);
   });

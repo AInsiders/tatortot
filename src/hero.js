@@ -12,7 +12,7 @@ export const revealWords = Object.freeze([
 
 const staging = [
   [55, 48, 44, -12, 'main'], [69, 17, 9, 25, 'distant'], [24, 61, 14, -23, 'near'],
-  [77, 70, 12, -25, 'back'], [79, 23, 14, 26, 'back'], [89, 48, 12, 20, 'near'],
+  [27, 46, 10, -25, 'back'], [80, 23, 14, 26, 'back'], [88, 47, 12, 20, 'near'],
   [36, 21, 8, -24, 'back'], [68, 75, 5.5, 37, 'near'], [83, 64, 18, 16, 'near'], [37, 77, 9.5, 24, 'distant'],
 ];
 
@@ -43,6 +43,7 @@ export function initHero() {
   let lastArt = 0;
   let revealStart;
   let revealTimer;
+  let finishTimer;
   let nextWord;
   let messageTimer;
   let scroll = 0;
@@ -73,16 +74,22 @@ export function initHero() {
 
   function settle(withEffects) {
     clearTimeout(revealTimer);
+    clearTimeout(finishTimer);
     revealStart = undefined;
     word.textContent = 'Tots';
     hero.setAttribute('data-settled', '');
     if (!withEffects) return;
     hero.setAttribute('data-reveal', '');
     announcement.textContent = 'Show Me Your Tots.';
-    const box = chamber.getBoundingClientRect();
-    const area = hero.getBoundingClientRect();
-    pulse(box.left - area.left + box.width * .55, box.top - area.top + box.height * .5, 1.4);
-    if (visible && scroll < height * .7 && !document.hidden) beep('burst');
+    if (visible && scroll < height * .7 && !document.hidden) {
+      requestAnimationFrame(() => {
+        if (revealStart !== undefined || reducedMotion()) return;
+        const box = chamber.getBoundingClientRect();
+        const area = hero.getBoundingClientRect();
+        pulse(box.left - area.left + box.width * .55, box.top - area.top + box.height * .5, 1.4);
+        beep('burst');
+      });
+    }
   }
 
   function updateWord() {
@@ -95,6 +102,7 @@ export function initHero() {
     const scheduledIndex = Math.floor(elapsed / wordDuration);
     if (nextWord <= scheduledIndex) word.textContent = revealWords[nextWord++];
     clearTimeout(revealTimer);
+    if (nextWord === revealWords.length) return;
     const sinceStart = performance.now() - revealStart;
     const remaining = revealDuration - sinceStart;
     // Recover from a delayed frame without dropping a word or moving the ending.
@@ -104,10 +112,11 @@ export function initHero() {
 
   function runReveal(fromButton = false) {
     clearTimeout(revealTimer);
+    clearTimeout(finishTimer);
     hero.removeAttribute('data-reveal');
     if (reducedMotion()) {
       settle(false);
-      if (fromButton) announcement.textContent = 'Show Me Your Tots.';
+      if (fromButton) tell('Show Me Your Tots. The fast reveal is paused in reduced motion.');
       return;
     }
     announcement.textContent = '';
@@ -115,13 +124,15 @@ export function initHero() {
     if (fromButton) beep();
     nextWord = 0;
     revealStart = performance.now();
+    // Anchor the punchline to the start, independent of the cycling word timer.
+    finishTimer = setTimeout(() => settle(true), revealDuration);
     updateWord();
   }
 
   function resize() {
     width = hero.clientWidth;
     height = hero.clientHeight;
-    const density = Math.min(devicePixelRatio || 1, width > 1000 ? 1.5 : 1.25);
+    const density = Math.min(devicePixelRatio || 1, 1.25, Math.sqrt(1400000 / (width * height)));
     particles.width = Math.round(width * density);
     particles.height = Math.round(height * density);
     ctx.setTransform(density, 0, 0, density, 0, 0);
@@ -232,7 +243,7 @@ export function initHero() {
       character.ignoreClick = performance.now() + 450;
       if (reducedMotion()) {
         character.dx = character.dy = 0;
-        paintCharacters(0, 0, true);
+        paintCharacters(performance.now(), 0, true);
       }
     };
     button.addEventListener('pointerup', release);
@@ -259,7 +270,13 @@ export function initHero() {
       } else {
         tell(character.gold ? 'The golden tot declines to comment.' : tot.reaction);
       }
-      if (reducedMotion()) paintCharacters(now, 0, true);
+      if (reducedMotion()) {
+        paintCharacters(now, 0, true);
+        clearTimeout(character.restoreTimer);
+        character.restoreTimer = setTimeout(() => {
+          if (reducedMotion()) paintCharacters(performance.now(), 0, true);
+        }, 800);
+      }
     });
     return character;
   });
@@ -315,11 +332,19 @@ export function initHero() {
       const bounce = c.activated && since < 660 ? Math.sin(since / 660 * Math.PI) * .13 : 0;
       c.button.style.transform = 'translate(-50%,-50%) translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) rotate(' + (c.tilt + living * (Math.cos(phase) * 5 + spin)).toFixed(2) + 'deg) scale(' + (1 + bounce * living).toFixed(3) + ')';
       if (!redraw) return;
+      const blink = living ? blinkAt(now, index) : 0;
+      const surprise = now < c.surprise || startled;
+      const lookX = pointer.active ? clamp(dx / 230, .85) : Math.cos(phase * .7) * .22 * living;
+      const lookY = pointer.active ? clamp(dy / 200, .85) : Math.sin(phase) * .15 * living;
+      // The CSS transform keeps moving. Repaint the texture only when a facial
+      // feature has moved a visible distance or the character spins.
+      const step = c === mainSpecimen ? 40 : 12;
+      const faceKey = [Math.round(lookX * step), Math.round(lookY * step), Math.round(blink * 24), surprise, c.gold, Math.round(spin * living)].join('/');
+      if (dt && c.lastFace === faceKey) return;
+      c.lastFace = faceKey;
       c.ctx.clearRect(0, 0, c.canvas.width, c.canvas.height);
       drawTot(c.ctx, c.canvas.width / 2, c.canvas.height / 2, c.canvas.width * .98, c.tot, {
-        blink: living ? blinkAt(now, index) : 0, surprise: now < c.surprise || startled,
-        lookX: pointer.active ? clamp(dx / 230, .85) : Math.cos(phase * .7) * .22 * living,
-        lookY: pointer.active ? clamp(dy / 200, .85) : Math.sin(phase) * .15 * living,
+        blink, surprise, lookX, lookY,
         lean: index === 2 ? 1 - Math.abs(spin / 104) * living : 1, gold: c.gold,
       });
     });
@@ -329,6 +354,8 @@ export function initHero() {
     if (next || !visible || reducedMotion() || document.hidden) return;
     next = requestAnimationFrame((now) => {
       next = undefined;
+      if (!visible || reducedMotion() || document.hidden) return;
+      if (revealStart !== undefined && performance.now() - revealStart >= revealDuration) settle(true);
       const dt = lastFrame ? Math.min((now - lastFrame) / 16.667, 2) : 1;
       lastFrame = now;
       const redraw = now - lastArt > 30;
@@ -359,6 +386,8 @@ export function initHero() {
   replay.addEventListener('click', () => runReveal(true));
   window.addEventListener('lab-motion', () => {
     if (reducedMotion()) {
+      cancelAnimationFrame(next);
+      next = undefined;
       hero.removeAttribute('data-reveal');
       settle(false);
       waves = [];
@@ -366,7 +395,7 @@ export function initHero() {
       driftX = driftY = 0;
       for (const prop of ['--grid-x','--grid-y','--diagram-x','--diagram-y']) hero.style.removeProperty(prop);
       drawParticles(0, 0);
-      paintCharacters(0, 0, true);
+      paintCharacters(performance.now(), 0, true);
     } else schedule();
   });
   const visibility = new IntersectionObserver(([entry]) => {

@@ -38,19 +38,46 @@ test('renders every word on its 60 ms slot, lands on Tots at 3,000 ms, and repla
 test('hero occupies the viewport at wide, tablet, and compact widths without overflow', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
-  for (const [width, height] of [[2560, 1080], [1440, 900], [820, 1180], [390, 844], [320, 568], [844, 390]]) {
+  await page.evaluate(() => document.fonts.ready);
+  for (const [width, height] of [[2560, 1080], [1440, 900], [1280, 600], [1024, 768], [820, 1180], [740, 640], [430, 932], [390, 844], [320, 568], [568, 320], [667, 375], [844, 390]]) {
     await page.setViewportSize({ width, height });
     const layout = await page.evaluate(() => ({
       rosterTop: document.querySelector('#tots').getBoundingClientRect().top,
       width: document.documentElement.scrollWidth,
       buttonsBottom: document.querySelector('.hero-actions').getBoundingClientRect().bottom,
       cueBottom: document.querySelector('.scroll-cue').getBoundingClientRect().bottom,
+      unreachable: [...document.querySelectorAll('.hero-tot, .hero-actions > *, .scroll-cue')].filter((el) => {
+        const rect = el.getBoundingClientRect();
+        const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+        return !el.contains(hit);
+      }).map((el) => el.ariaLabel || el.innerText),
     }));
     expect(layout.rosterTop).toBe(height);
     expect(layout.width).toBe(width);
     expect(layout.buttonsBottom).toBeLessThan(height);
     expect(layout.cueBottom).toBeLessThanOrEqual(height);
+    expect(layout.unreachable, 'Reachable targets at ' + width + ' × ' + height).toEqual([]);
   }
+});
+
+test('landscape navigation fits, follows the keyboard, and keeps the active link', async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./');
+  const menu = page.getByRole('button', { name: 'Navigation menu' });
+  const nav = page.getByRole('navigation', { name: 'Main' });
+  await menu.press('Enter');
+  await expect(nav.getByText('The Lab')).toBeFocused();
+  await expect(nav.getByText('About')).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
+  await menu.press('Space');
+  await nav.getByText('Factory').press('Enter');
+  await expect(page).toHaveURL(/#generator$/);
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#generator-title')).toBeInViewport();
+  await menu.press('Enter');
+  await expect(nav.getByText('Factory')).toHaveAttribute('aria-current', 'location');
 });
 
 test('supports roster inspection, interactions, secrets, and saved accessibility settings', async ({ page }) => {
@@ -268,6 +295,34 @@ test('mobile generator keeps the preview visible and defers full-size art until 
   await context.close();
 });
 
+test('mobile Factory sliders, exact numbers, shuffle undo and tab storage stay in sync', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./#generator');
+  await expect(page.locator('#generator')).toHaveAttribute('data-factory-ready');
+  await page.getByText('Fine-tune variants').click();
+  const slider = page.getByRole('slider', { name: 'Browse accessory styles' });
+  await expect(slider).toBeDisabled();
+  await page.getByRole('combobox', { name: 'Accessory' }).selectOption('halo');
+  await slider.fill('1001');
+  await expect(page.locator('#accessory-variant')).toHaveValue('1001');
+  await page.locator('#expression-variant').fill('451');
+  await expect(page.getByRole('slider', { name: 'Browse expression styles' })).toHaveValue('451');
+  await page.getByRole('slider', { name: 'Browse crispiness styles' }).fill('1');
+  await expect(page.locator('#crisp-value')).toHaveText('0%');
+  await page.getByRole('slider', { name: 'Browse background styles' }).fill('822');
+  await expect(page.locator('#background-variant')).toHaveValue('822');
+  await page.getByRole('button', { name: 'Randomize' }).click();
+  await page.getByRole('button', { name: 'Undo shuffle' }).click();
+  await expect(slider).toHaveValue('1001');
+  await expect(page.locator('#expression-variant')).toHaveValue('451');
+  await page.reload();
+  await expect(page.locator('#generator')).toHaveAttribute('data-factory-ready');
+  await expect(page.locator('#accessory')).toHaveValue('halo');
+  await expect(page.locator('#crisp-value')).toHaveText('0%');
+  await expect(page.locator('#background-variant')).toHaveValue('822');
+});
+
 test('Tot Files routes load directly, survive refresh, and fit compact screens', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 690 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -295,13 +350,18 @@ test('Tot Files routes load directly, survive refresh, and fit compact screens',
   await expect(page.getByRole('heading', { name: 'The Tot Files.' })).toBeVisible();
 });
 
-test('passes automated accessibility checks', async ({ page }) => {
+test('passes automated accessibility checks on the home page and every Tot File', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
   await page.getByRole('button', { name: 'Display settings' }).click();
   const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
-  await page.goto('./recipe/');
-  const recipe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-  expect(recipe.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
+  await page.setViewportSize({ width: 430, height: 932 });
+  for (const route of ['recipe', 'history', 'science']) {
+    await page.goto('./' + route + '/');
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), route).toBe(430);
+    const article = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(article.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) })), route).toEqual([]);
+  }
 });

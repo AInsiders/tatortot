@@ -3,9 +3,9 @@ import { variantAxes, variantCount } from './variants.js';
 const compactArtwork = matchMedia('(max-width: 650px)').matches;
 const bodyImage = new Image();
 bodyImage.src = import.meta.env.BASE_URL + (compactArtwork ? 'tot-body-mobile.webp' : 'tot-body.webp');
-export const artReady = bodyImage.decode().catch(() => {});
+let decoded = false;
+export const artReady = bodyImage.decode().catch(() => {}).then(() => { decoded = true; });
 const bodyCache = new Map();
-artReady.then(() => bodyCache.clear());
 let detailedBody;
 let detailedReady;
 
@@ -19,9 +19,8 @@ export function loadDetailedArt() {
   return detailedReady;
 }
 
-function makeBody(crisp, gold, source, crispVariant, detailed) {
+function makeBody(crisp, gold, source, crispVariant, scale) {
   const reference = document.createElement('canvas');
-  const scale = detailed ? 3.6 : 2.2;
   reference.width = Math.round(200 * scale);
   reference.height = Math.round(240 * scale);
   const ctx = reference.getContext('2d');
@@ -101,13 +100,14 @@ function makeBody(crisp, gold, source, crispVariant, detailed) {
   return reference;
 }
 
-function bodyFor(crisp, gold, detailed, crispVariant) {
+function bodyFor(crisp, gold, detailed, crispVariant, width) {
   const source = detailed && detailedBody?.naturalWidth ? detailedBody : bodyImage;
   const stage = crispVariant === undefined ? Math.round(crisp / 2) * 2 : crisp;
-  const key = (detailed ? 'export-' : 'preview-') + (gold ? 'gold' : crispVariant === undefined ? stage : 'factory-' + crispVariant);
+  const scale = detailed ? 3.6 : width <= 200 ? 1 : 2.2;
+  const key = scale + '-' + (gold ? 'gold' : crispVariant === undefined ? stage : 'factory-' + crispVariant);
   if (!bodyCache.has(key)) {
-    if (bodyCache.size >= 32) bodyCache.delete(bodyCache.keys().next().value);
-    bodyCache.set(key, makeBody(stage, gold, source, crispVariant, detailed));
+    if (bodyCache.size >= 18) bodyCache.delete(bodyCache.keys().next().value);
+    bodyCache.set(key, makeBody(stage, gold, source, crispVariant, scale));
   }
   return bodyCache.get(key);
 }
@@ -297,13 +297,16 @@ function drawAccessory(ctx, type, hue, variant) {
 }
 
 export function drawTot(ctx, x, y, width, tot, motion = {}) {
+  // All surfaces repaint on decode. Reserve the procedural crust for a failed
+  // request instead of rendering a temporary texture for every initial actor.
+  if (!decoded) return;
   const { angle = 0, blink = 0, lookX = 0, lookY = 0, surprise = false, gold = false, lean = 1, detailed = false } = motion;
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
   ctx.scale(width / 200 * (tot.build || 1) * lean, width / 200);
   ctx.translate(-100, -120);
-  ctx.drawImage(bodyFor(tot.crisp, gold, detailed, tot.crispVariant), 0, 0, 200, 240);
+  ctx.drawImage(bodyFor(tot.crisp, gold, detailed, tot.crispVariant, width), 0, 0, 200, 240);
   drawFace(ctx, surprise ? 'surprised' : tot.expression, blink, lookX, lookY, tot.expressionVariant);
   drawAccessory(ctx, gold ? 'crown' : tot.accessory, tot.hue || '#e094ff', tot.accessoryVariant);
   ctx.restore();

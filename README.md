@@ -20,11 +20,11 @@ npx playwright install chromium
 npm test
 ```
 
-The browser suite exercises the 50-word schedule with a controlled clock, responsive layouts, pointer and touch physics, navigation, persisted preferences, JPEG export, and automated accessibility checks. To run the same suite against a deployed site, set `TATORTOT_TEST_URL` to its base URL with a trailing slash.
+The browser suite exercises the 50-word schedule with a controlled clock, portrait and landscape layouts, pointer and touch physics, navigation, persisted preferences, JPEG export, and automated accessibility checks across all four pages. To test the production build locally, set `PAGES_BASE_PATH=/tatortot` before building and set `TATORTOT_PREVIEW=1` when running `npm test`. To test a deployed site, set `TATORTOT_TEST_URL` to its base URL with a trailing slash.
 
 ## Tot Factory
 
-Choose a family with the main controls, then open **Fine-tune variants** to enter a number from 1 to 1,024. Each expression, accessory, and factory bay has its own 1,024 variants. The crispiness slider has 1,024 fine-tune levels. **Randomize** rolls a new recipe. **Download JPEG** exports a square portrait of the centered tot on the inspection stage in your chosen factory bay. The export uses the recipe selected when you tap.
+Choose a family with the main controls, then open **Fine-tune variants** to slide through styles or enter a number from 1 to 1,024. Each expression, accessory, and factory bay has its own 1,024 variants. Crispiness has 1,024 fine-tune levels. **Randomize** rolls a new recipe and **Undo shuffle** restores your last one. A recipe survives a refresh in the same tab when session storage is available. **Download JPEG** exports a square portrait of the centered tot on the inspection stage in your chosen factory bay. The export uses the recipe selected when you tap.
 
 ## The Tot Files
 
@@ -32,7 +32,7 @@ The site has three directly addressable reading pages with sources in each artic
 
 ## GitHub Pages
 
-The workflow in [`.github/workflows/pages.yml`](.github/workflows/pages.yml) runs the browser suite, builds the site with the Pages-reported repository base path, and deploys the result. The repository's Pages source is GitHub Actions. Links are ordinary section anchors, so URLs such as [Tot Factory](https://ainsiders.github.io/tatortot/#generator) work on refresh.
+The workflow in [`.github/workflows/pages.yml`](.github/workflows/pages.yml) builds the site with the Pages-reported repository base path, runs the browser suite on the resulting production build, and deploys those same files. The repository's Pages source is GitHub Actions. Links are ordinary section anchors, so URLs such as [Tot Factory](https://ainsiders.github.io/tatortot/#generator) work on refresh.
 
 ## Design and assets
 

@@ -65,6 +65,7 @@ export function initPlayground() {
   }
 
   function render(now) {
+    if (!visible) return;
     ctx.clearRect(0, 0, width, height);
     const isReduced = reducedMotion();
     ctx.strokeStyle = '#bd8aff57';
@@ -352,7 +353,10 @@ export function initPlayground() {
   new ResizeObserver(resize).observe(canvas);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    if (visible) schedule();
+    if (visible) {
+      render(performance.now());
+      schedule();
+    }
     else {
       cancelAnimationFrame(animation);
       animation = undefined;

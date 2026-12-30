@@ -26,8 +26,25 @@ export function initGenerator() {
   const save = document.querySelector('#download');
   const saveLabel = save.querySelector('.download-label');
   const random = document.querySelector('#randomize');
+  const undo = document.querySelector('#undo-shuffle');
   const { expression, accessory, crispiness, background, expressionVariant, accessoryVariant, crispVariant, backgroundVariant } = form.elements;
   const numbers = [expressionVariant, accessoryVariant, crispVariant, backgroundVariant];
+  const families = [expression, accessory, background];
+  const shuffleHistory = [];
+  const storageKey = 'tatortot-factory-v1';
+  const sliders = numbers.map((number) => {
+    const slider = document.createElement('input');
+    slider.type = 'range';
+    slider.min = '1';
+    slider.max = variantCount;
+    slider.step = '1';
+    slider.value = number.value;
+    slider.setAttribute('aria-label', 'Browse ' + number.labels[0].textContent.split(' ')[0].toLowerCase() + ' styles');
+    slider.addEventListener('input', () => { number.value = slider.value; });
+    number.before(slider);
+    number.enterKeyHint = 'done';
+    return slider;
+  });
   let pending;
 
   function readRecipe() {
@@ -44,6 +61,26 @@ export function initGenerator() {
     };
   }
 
+  function restore(recipe) {
+    if (!recipe) return;
+    for (const select of families) {
+      const value = recipe[select.name];
+      if ([...select.options].some((option) => option.value === value)) select.value = value;
+    }
+    for (const number of numbers) {
+      const value = recipe[number.name];
+      if (Number.isInteger(value) && value >= 0 && value < variantCount) number.value = value + 1;
+    }
+  }
+
+  function remember() {
+    try { sessionStorage.setItem(storageKey, JSON.stringify(readRecipe())); }
+    catch { /* The editor also works in browsers with storage disabled. */ }
+  }
+
+  try { restore(JSON.parse(sessionStorage.getItem(storageKey))); }
+  catch { /* A blocked or invalid saved recipe can be ignored. */ }
+
   function render() {
     const recipe = readRecipe();
     const size = canvas.width;
@@ -52,6 +89,10 @@ export function initGenerator() {
     crispValue.textContent = rounded + '%';
     crispiness.setAttribute('aria-valuetext', crispValue.textContent);
     accessoryVariant.disabled = recipe.accessory === 'none';
+    sliders.forEach((slider, i) => {
+      slider.disabled = numbers[i].disabled;
+      slider.value = variantIndex(numbers[i].value) + 1;
+    });
     const preview = canvas.parentElement;
     preview.style.setProperty('--preview-edge', factoryPalettes[recipe.background].edge);
     const styleName = expression.selectedOptions[0].text + ' tot, ' + accessory.selectedOptions[0].text + ', ' +
@@ -76,10 +117,14 @@ export function initGenerator() {
   });
   form.addEventListener('change', (event) => {
     if (numbers.includes(event.target)) event.target.value = variantIndex(event.target.value) + 1;
+    remember();
     queueRender();
   });
   random.addEventListener('click', () => {
-    for (const select of form.querySelectorAll('select')) {
+    if (shuffleHistory.length === 12) shuffleHistory.shift();
+    shuffleHistory.push(readRecipe());
+    undo.hidden = false;
+    for (const select of families) {
       const step = 1 + Math.floor(Math.random() * (select.length - 1));
       select.selectedIndex = (select.selectedIndex + step) % select.length;
     }
@@ -88,7 +133,19 @@ export function initGenerator() {
       input.value = (variantIndex(input.value) + step) % variantCount + 1;
     }
     render();
-    note.textContent = 'Random specimen generated. The fryer works in mysterious ways.';
+    remember();
+    note.textContent = 'The fryer has spoken.';
+    beep();
+  });
+  undo.addEventListener('click', () => {
+    restore(shuffleHistory.pop());
+    render();
+    remember();
+    if (!shuffleHistory.length) {
+      undo.hidden = true;
+      random.focus({ preventScroll: true });
+    }
+    note.textContent = 'Previous specimen restored.';
     beep();
   });
   save.addEventListener('click', async () => {
@@ -111,7 +168,7 @@ export function initGenerator() {
       form.append(link);
       link.click();
       link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
       note.textContent = 'Official specimen portrait exported.';
       beep();
     } catch {
@@ -121,18 +178,17 @@ export function initGenerator() {
       save.disabled = false;
     }
   });
-  render();
-  artReady.then(queueRender);
   const section = form.closest('.generator-section');
+  accessoryVariant.disabled = sliders[1].disabled = accessory.value === 'none';
   const observer = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return;
     observer.disconnect();
-    loadFactoryBackdrop().then((loaded) => {
+    Promise.all([loadFactoryBackdrop(), artReady]).then(([loaded]) => {
+      render();
       if (loaded) {
         section.style.setProperty('--factory-wall', 'url("' + factoryTextureUrl() + '")');
         section.setAttribute('data-factory-ready', '');
       }
-      queueRender();
     });
   }, { rootMargin: '280px 0px' });
   observer.observe(section);
