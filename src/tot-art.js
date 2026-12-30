@@ -216,7 +216,16 @@ function drawFace(ctx, expression, blink, lookX, lookY, variant) {
   ctx.restore();
 }
 
-const accessoryCenters = { visor: [101, 116], antenna: [106, 22], bow: [101, 183], crown: [101, 22], halo: [101, 15], cap: [99, 38], headphones: [100, 65] };
+const accessoryCenters = {
+  visor: [101, 116], antenna: [106, 22], bow: [101, 183], crown: [101, 22], halo: [101, 15],
+  cap: [99, 38], headphones: [100, 65], beanie: [101, 38], goggles: [100, 114],
+  scarf: [100, 170], badge: [139, 159], flower: [148, 51], chef: [100, 32],
+};
+const accessoryTrim = {
+  visor: [121, 119], antenna: [111, 8], bow: [108, 184], crown: [111, 29], halo: [113, 9],
+  cap: [114, 51], headphones: [144, 64], beanie: [110, 42], goggles: [128, 112],
+  scarf: [126, 173], badge: [135, 157], flower: [147, 49], chef: [112, 36],
+};
 
 function drawAccessory(ctx, type, hue, variant) {
   const center = accessoryCenters[type];
@@ -313,11 +322,54 @@ function drawAccessory(ctx, type, hue, variant) {
       ellipse(ctx, x, 100, 12, 21, '#27192f');
       ellipse(ctx, x, 100, 6, 14, accent || '#cda1f7');
     }
+  } else if (type === 'beanie') {
+    const yarn = ['#7b3bb5', '#8d561f', '#247369', '#a53a6a'][palette];
+    ellipse(ctx, 101, 12, 10, 10, accent || '#dd9cff');
+    ctx.fillStyle = yarn;
+    ctx.beginPath();
+    ctx.moveTo(49, 52);
+    ctx.quadraticCurveTo(50, 15, 101, 18);
+    ctx.quadraticCurveTo(147, 18, 150, 51);
+    ctx.closePath();
+    ctx.fill();
+    line(ctx, accent || '#e1adff', 12, () => { ctx.moveTo(51, 49); ctx.quadraticCurveTo(102, 56, 148, 49); });
+  } else if (type === 'goggles') {
+    const rim = accent || '#a6d0ff';
+    line(ctx, '#2b1d39', 8, () => { ctx.moveTo(43, 115); ctx.lineTo(157, 115); });
+    for (const x of [80, 122]) {
+      ellipse(ctx, x, 115, 20, 16, rim);
+      ellipse(ctx, x, 115, 16, 12, '#26374b');
+      line(ctx, '#e4f4f8', 1.4, () => { ctx.moveTo(x - 9, 115); ctx.lineTo(x + 5, 109); });
+    }
+  } else if (type === 'scarf') {
+    const knit = ['#833256', '#8c4c2b', '#327969', '#bd4e76'][palette];
+    line(ctx, knit, 18, () => { ctx.moveTo(43, 167); ctx.quadraticCurveTo(96, 188, 154, 167); });
+    line(ctx, knit, 13, () => { ctx.moveTo(130, 178); ctx.lineTo(144, 207); });
+    line(ctx, accent || '#ffc5d8', 3, () => { ctx.moveTo(136, 198); ctx.lineTo(149, 194); });
+  } else if (type === 'badge') {
+    ellipse(ctx, 139, 160, 15, 15, '#5d314c');
+    ellipse(ctx, 139, 160, 11, 11, accent || '#ffd09a');
+    line(ctx, '#4e2948', 2, () => { ctx.moveTo(134, 160); ctx.lineTo(138, 164); ctx.lineTo(145, 155); });
+  } else if (type === 'flower') {
+    line(ctx, '#4d682c', 3, () => { ctx.moveTo(142, 70); ctx.quadraticCurveTo(155, 61, 148, 51); });
+    for (let i = 0; i < 5; i++) {
+      const angle = i * Math.PI * .4;
+      ellipse(ctx, 148 + Math.cos(angle) * 9, 49 + Math.sin(angle) * 9, 6, 6, accent || '#ffd1eb');
+    }
+    ellipse(ctx, 148, 49, 5, 5, '#de9b47');
+  } else if (type === 'chef') {
+    const cotton = ['#fff2d9', '#ffdda8', '#d6f1e6', '#ffe6f2'][palette];
+    for (const [x, y, r] of [[70, 24, 17], [101, 15, 24], [131, 24, 19]]) ellipse(ctx, x, y, r, r, cotton);
+    ctx.fillStyle = cotton;
+    ctx.fillRect(64, 24, 73, 23);
+    line(ctx, accent || '#bf9a9a', 4, () => { ctx.moveTo(64, 44); ctx.lineTo(136, 44); });
   }
   if (trim) {
-    const rimX = { visor: 121, antenna: 111, bow: 108, crown: 111, halo: 113, cap: 114, headphones: 144 }[type];
-    const rimY = { visor: 119, antenna: 8, bow: 184, crown: 29, halo: 9, cap: 51, headphones: 64 }[type];
-    for (let i = 0; i < trim; i++) ellipse(ctx, rimX + i * 4.4, rimY - i * 1.6, 1.4, 1.4, '#fff4d9');
+    const [rimX, rimY] = accessoryTrim[type];
+    for (let i = 0; i < trim; i++) {
+      const color = type === 'chef' ? '#6b4259' : '#fff4d9';
+      ellipse(ctx, rimX + i * 4.4, rimY - i * 1.6, 1.4, 1.4, color);
+    }
   }
   ctx.restore();
 }

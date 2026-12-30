@@ -1,6 +1,7 @@
 import { artReady, drawTot, loadDetailedArt } from './tot-art.js';
 import { beep } from './preferences.js';
 import { variantCount } from './variants.js';
+import { initStyleLibrary } from './style-library.js';
 
 const formats = {
   square: [1536, 1536],
@@ -19,13 +20,18 @@ function variantIndex(value) {
 }
 
 function drawPortrait(canvas, recipe, detailed) {
-  const ctx = canvas.getContext('2d', { alpha: false });
-  const { width, height } = canvas;
+  const ctx = canvas.getContext('2d', { alpha: !detailed });
+  const [formatWidth, formatHeight] = formats[recipe.format];
+  const scale = Math.min(canvas.width / formatWidth, canvas.height / formatHeight);
+  const width = formatWidth * scale;
+  const height = formatHeight * scale;
   const [build, heightScale] = shapes[recipe.shape];
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = '#fff';
-  ctx.fillRect(0, 0, width, height);
+  ctx.fillRect((canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
   const size = Math.min(width, height) * .66 * recipe.portraitScale / 100;
-  drawTot(ctx, width / 2, height / 2, size, { ...recipe, build, heightScale }, {
+  const crisp = recipe.crispVariant * 100 / (variantCount - 1);
+  drawTot(ctx, canvas.width / 2, canvas.height / 2, size, { ...recipe, crisp, build, heightScale }, {
     angle: recipe.tilt * Math.PI / 180, detailed,
   });
 }
@@ -225,6 +231,27 @@ export function initGenerator() {
       saveLabel.textContent = 'Download JPEG';
       save.disabled = false;
     }
+  });
+  const settings = {
+    expression: { key: 'expression', control: expression, title: 'Expressions', variants: variantCount, variantKey: 'expressionVariant' },
+    accessory: { key: 'accessory', control: accessory, title: 'Accessories', variants: variantCount, variantKey: 'accessoryVariant' },
+    crispVariant: { key: 'crispVariant', title: 'Crispiness', variants: variantCount, variantKey: 'crispVariant' },
+    shape: { key: 'shape', control: shape, title: 'Shapes' },
+    seasoning: { key: 'seasoning', control: seasoning, title: 'Seasonings' },
+    format: { key: 'format', control: format, title: 'Print formats' },
+  };
+  initStyleLibrary({
+    form, settings, ready: artReady, readRecipe,
+    paintPreview: (target, recipe) => drawPortrait(target, recipe, false),
+    applyStyle(key, value, variant) {
+      const setting = settings[key];
+      if (setting.control) setting.control.value = value;
+      if (setting.variantKey && variant !== undefined) form.elements[setting.variantKey].value = variant + 1;
+      render();
+      remember();
+      note.textContent = (setting.control?.selectedOptions[0].text || 'Crispiness') + (variant && value !== 'none' ? ' · Variant ' + (variant + 1) : '') + ' applied.';
+      beep();
+    },
   });
   render();
   artReady.then(() => {
