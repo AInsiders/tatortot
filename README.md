@@ -1,6 +1,6 @@
 # TatorTot · The Crunch Lab
 
-TatorTot is a fictional research institute for sentient tater tots. The site includes ten interactive specimens, a physics chamber, and a generator that exports custom 768 × 768 PNG portraits.
+TatorTot is a fictional research institute for sentient tater tots. The site includes ten interactive specimens, a physics chamber, and a Tot Factory that exports custom 1536 × 1536 JPEG portraits.
 
 [Visit the Crunch Lab](https://ainsiders.github.io/tatortot/)
 
@@ -20,17 +20,23 @@ npx playwright install chromium
 npm test
 ```
 
-The browser suite exercises the 50-word schedule with a controlled clock, responsive layouts, pointer and touch physics, navigation, persisted preferences, PNG export, and automated accessibility checks. To run the same suite against a deployed site, set `TATORTOT_TEST_URL` to its base URL with a trailing slash.
+The browser suite exercises the 50-word schedule with a controlled clock, responsive layouts, pointer and touch physics, navigation, persisted preferences, JPEG export, and automated accessibility checks. To run the same suite against a deployed site, set `TATORTOT_TEST_URL` to its base URL with a trailing slash.
+
+## Tot Factory
+
+Choose a family with the main controls, then open **Fine-tune variants** to enter a number from 1 to 1,024. Each expression, accessory, and background family has its own 1,024 variants. The crispiness slider has 1,024 fine-tune levels. Pick **Print studio · white** for a clean white portrait. **Randomize** rolls a new recipe. **Download JPEG** exports the portrait that was selected when you tapped the button.
 
 ## GitHub Pages
 
-The workflow in [`.github/workflows/pages.yml`](.github/workflows/pages.yml) runs the browser suite, builds the site with the Pages-reported repository base path, and deploys the result. The repository's Pages source is GitHub Actions. Links are ordinary section anchors, so URLs such as [the generator](https://ainsiders.github.io/tatortot/#generator) work on refresh.
+The workflow in [`.github/workflows/pages.yml`](.github/workflows/pages.yml) runs the browser suite, builds the site with the Pages-reported repository base path, and deploys the result. The repository's Pages source is GitHub Actions. Links are ordinary section anchors, so URLs such as [Tot Factory](https://ainsiders.github.io/tatortot/#generator) work on refresh.
 
 ## Design and assets
 
-Vite builds a plain HTML, CSS, and JavaScript site. Canvas draws the animated potato faces, physics chamber, particles, and generator portraits. Fonts and artwork are hosted with the site. Sound effects are synthesized in the browser and start disabled. Animation follows the system preference by default. The header settings control animation and transparency.
+Vite builds a plain HTML, CSS, and JavaScript site. Canvas draws the animated potato faces, physics chamber, particles, and generator portraits. Phones load a smaller specimen texture and fetch the full-size texture when exporting a portrait. Sound effects are synthesized in the browser and start disabled. Animation follows the system preference by default. The header settings control animation and transparency.
 
-The [specimen body](public/tot-body.webp) uses original artwork from the built-in ImageGen tool. Its alpha was preserved when cropping and encoding it as WebP. The faces, accessories, marks, lighting diagrams, and animations were drawn for this site.
+The self-hosted fonts use the SIL Open Font License. [Inter](public/licenses/inter.txt), [Space Grotesk](public/licenses/space-grotesk.txt), [IBM Plex Mono](public/licenses/ibm-plex-mono.txt).
+
+The [specimen body](public/tot-body.webp) and [phone-size version](public/tot-body-mobile.webp) use original artwork from the built-in ImageGen tool. Its alpha was preserved when cropping and encoding it as WebP. The faces, accessories, marks, lighting diagrams, and animations were drawn for this site.
 
 <details>
 <summary>Specimen art generation prompt</summary>

@@ -16,7 +16,8 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href="https://ainsiders.github.io/tatortot/" />
     <link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href="%BASE_URL%tot-body.webp" as="image" type="image/webp" />
+    <link rel="preload" href="%BASE_URL%tot-body-mobile.webp" as="image" type="image/webp" media="(max-width: 650px)" />
+    <link rel="preload" href="%BASE_URL%tot-body.webp" as="image" type="image/webp" media="(width > 650px)" />
     <title>TatorTot — The Crunch Lab</title>
     <noscript><style>#hero-word::before { content: "Tots."; }</style></noscript>
   </head>
@@ -30,7 +31,7 @@
           <span>TatorTot<span class="brand-period">.</span></span>
         </a>
         <nav class="nav glass" id="site-nav" aria-label="Main">
-          <a href="#lab" aria-current="location">The Lab</a><a href="#tots">The Tots</a><a href="#playground">Playground</a><a href="#generator">Generator</a><a href="#about">About</a>
+          <a href="#lab" aria-current="location">The Lab</a><a href="#tots">The Tots</a><a href="#playground">Playground</a><a href="#generator">Factory</a><a href="#about">About</a>
         </nav>
         <div class="header-actions">
           <button class="icon-button glass" id="sound-toggle" aria-label="Sound effects" aria-pressed="false"></button>
@@ -128,7 +129,7 @@
             <div class="arena" id="arena">
               <canvas id="play-canvas" tabindex="0" aria-label="Interactive tot physics chamber" aria-describedby="arena-help"></canvas>
               <div class="arena-caption"><span></span> PHYSICS CHAMBER</div>
-              <p id="arena-help">Drag to fling · Keyboard <kbd>Tab</kbd> to enter, <kbd>Space</kbd> to select, arrows to nudge</p>
+              <p id="arena-help">Drag and release a tot to fling it.<span class="arena-keyboard"> Keyboard <kbd>Tab</kbd> to enter, <kbd>Space</kbd> to select, arrows to nudge.</span></p>
             </div>
           </div>
           <p class="sr-only" id="play-status" role="status"></p>
@@ -137,14 +138,14 @@
       <section class="site-section generator-section" id="generator" aria-labelledby="generator-title">
         <div class="width">
           <div class="section-heading">
-            <div><p class="eyebrow"><span></span> 03 / CUSTOM CULTURES</p><h2 id="generator-title">Tot Generator<span>.</span></h2></div>
-            <p>Design a specimen. Issue its official portrait. All crunches are final.</p>
+            <div><p class="eyebrow"><span></span> 03 / CUSTOM CULTURES</p><h2 id="generator-title">Tot Factory<span>.</span></h2></div>
+            <p>Give a tot a face, a wardrobe, and a fully documented crust. Take its portrait home.</p>
           </div>
           <div class="generator-grid">
             <div class="generator-preview">
               <canvas id="generator-canvas" width="768" height="768" role="img" aria-label="Your custom tot preview"></canvas>
               <span class="preview-label"><span></span> LIVE PREVIEW</span>
-              <span class="preview-size">768 × 768 PX</span>
+              <span class="preview-size">1536 × 1536 JPEG</span>
             </div>
             <form class="generator-form" id="generator-form">
               <div class="generator-fields">
@@ -156,12 +157,24 @@
                 </select></div>
                 <div class="field"><div class="field-caption"><label for="crispiness">Crispiness</label><output id="crisp-value" for="crispiness" aria-hidden="true">72%</output></div><input name="crispiness" id="crispiness" type="range" min="0" max="100" value="72" step="1" aria-valuetext="72%" /></div>
                 <div class="field"><label for="background">Background</label><select name="background" id="background">
-                  <option value="nebula">Violet nebula</option><option value="crimson">Crimson chamber</option><option value="amber">Golden hour</option><option value="aqua">Cryogenic mint</option><option value="transparent">Transparent</option>
+                  <option value="nebula">Violet nebula</option><option value="crimson">Crimson chamber</option><option value="amber">Golden hour</option><option value="aqua">Cryogenic mint</option><option value="paper">Print studio · white</option>
                 </select></div>
               </div>
+              <details class="variant-controls">
+                <summary>Fine-tune variants <span>1,024 per family</span></summary>
+                <div class="variant-inner">
+                  <p id="variant-help">Enter a number from 1 to 1,024 for each. Choose an accessory to customize its variant.</p>
+                  <div class="variant-fields" role="group" aria-label="Variant numbers" aria-describedby="variant-help">
+                    <div class="field"><label for="expression-variant">Expression variant</label><input id="expression-variant" name="expressionVariant" type="number" inputmode="numeric" min="1" max="1024" step="1" value="1" /></div>
+                    <div class="field"><label for="accessory-variant">Accessory variant</label><input id="accessory-variant" name="accessoryVariant" type="number" inputmode="numeric" min="1" max="1024" step="1" value="1" /></div>
+                    <div class="field"><label for="crisp-variant">Crispiness variant</label><input id="crisp-variant" name="crispVariant" type="number" inputmode="numeric" min="1" max="1024" step="1" value="738" /></div>
+                    <div class="field"><label for="background-variant">Background variant</label><input id="background-variant" name="backgroundVariant" type="number" inputmode="numeric" min="1" max="1024" step="1" value="1" /></div>
+                  </div>
+                </div>
+              </details>
               <div class="generator-actions">
                 <button class="button button-secondary" type="button" id="randomize"><span data-icon="shuffle"></span> Randomize</button>
-                <button class="button button-primary" type="button" id="download"><span data-icon="download"></span> Download PNG</button>
+                <button class="button button-primary" type="button" id="download"><span data-icon="download"></span><span class="download-label">Download JPEG</span></button>
               </div>
               <p class="generator-note" id="generator-status" role="status">Includes passport-grade crunch.</p>
             </form>

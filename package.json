@@ -1,7 +1,7 @@
 {
   "name": "tatortot",
   "version": "1.0.0",
-  "description": "",
+  "description": "The TatorTot Crunch Lab, an interactive static website.",
   "scripts": {
     "test": "playwright test",
     "dev": "vite --host 127.0.0.1",

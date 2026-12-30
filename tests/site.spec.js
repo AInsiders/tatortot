@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
+import { variantAxes, variantCount } from '../src/variants.js';
 
 const words = ('Strength Courage Power Focus Drive Spark Grit Vision Heart Fire Passion Purpose Pride Talent Nerve Ambition Spirit Energy Style Magic Confidence Bravery Wisdom Kindness Joy Hope Grace Resolve Patience Growth Voice Truth Flair Edge Shine Genius Hustle Boldness Daring Tenacity Skill Rhythm Glow Charm Wit Dreams Wonder Freedom Light Greatness').split(' ');
 
@@ -136,35 +137,71 @@ test('playground supports mouse drag, fling, all controls, and keyboard nudges',
   await expect(page.locator('#play-status')).toContainText('Frywire nudged up');
 });
 
-test('generator updates every option and exports a 768px transparent PNG', async ({ page }) => {
+test('factory updates every option and exports a 1536px JPEG with a print-white background', async ({ page }) => {
   await page.goto('./#generator');
-  await page.getByLabel('Expression').selectOption('existential');
-  await page.getByLabel('Accessory').selectOption('visor');
-  await page.getByLabel('Crispiness').fill('95');
+  const expression = page.getByRole('combobox', { name: 'Expression' });
+  const accessory = page.getByRole('combobox', { name: 'Accessory' });
+  await expression.selectOption('existential');
+  await accessory.selectOption('visor');
+  await page.getByRole('slider', { name: 'Crispiness' }).fill('95');
   const background = page.getByRole('combobox', { name: 'Background' });
-  await background.selectOption('transparent');
-  await expect(page.getByRole('img', { name: /Existential tot, Cyber shades, 95% crispy, Transparent background/ })).toBeVisible();
+  await background.selectOption('paper');
+  await expect(page.getByRole('img', { name: /Existential tot, Cyber shades, 95% crispy, Print studio · white background/ })).toBeVisible();
   await expect(page.locator('#crisp-value')).toHaveText('95%');
-  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download PNG' }).click()]);
-  expect(download.suggestedFilename()).toBe('tatortot-existential.png');
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download JPEG' }).click()]);
+  expect(download.suggestedFilename()).toBe('tatortot-existential.jpeg');
   const bytes = await readFile(await download.path());
-  expect(bytes.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
-  expect(bytes.readUInt32BE(16)).toBe(768);
-  expect(bytes.readUInt32BE(20)).toBe(768);
-  expect(bytes[25]).toBe(6);
-  const transparency = await page.evaluate(async (data) => {
-    const response = await fetch('data:image/png;base64,' + data);
+  expect(bytes.subarray(0, 3).toString('hex')).toBe('ffd8ff');
+  expect(bytes.subarray(-2).toString('hex')).toBe('ffd9');
+  const decoded = await page.evaluate(async (data) => {
+    const response = await fetch('data:image/jpeg;base64,' + data);
     const bitmap = await createImageBitmap(await response.blob());
-    const ctx = new OffscreenCanvas(768, 768).getContext('2d');
+    const ctx = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d');
     ctx.drawImage(bitmap, 0, 0);
-    return [ctx.getImageData(0, 0, 1, 1).data[3], ctx.getImageData(384, 384, 1, 1).data[3]];
+    return {
+      size: [bitmap.width, bitmap.height],
+      corner: [...ctx.getImageData(0, 0, 1, 1).data],
+      center: [...ctx.getImageData(768, 768, 1, 1).data],
+    };
   }, bytes.toString('base64'));
-  expect(transparency).toEqual([0, 255]);
+  expect(decoded.size).toEqual([1536, 1536]);
+  expect(decoded.corner).toEqual([255, 255, 255, 255]);
+  expect(decoded.center).not.toEqual(decoded.corner);
   await expect(page.locator('#generator-status')).toContainText('portrait exported');
   await page.getByRole('button', { name: 'Randomize' }).click();
-  await expect(page.getByLabel('Expression')).not.toHaveValue('existential');
-  await expect(page.getByLabel('Accessory')).not.toHaveValue('visor');
-  await expect(background).not.toHaveValue('transparent');
+  await expect(expression).not.toHaveValue('existential');
+  await expect(accessory).not.toHaveValue('visor');
+  await expect(background).not.toHaveValue('paper');
+});
+
+test('Tot Factory exposes 1,024 distinct variant recipes per family and renders changes for all four controls', async ({ page }) => {
+  expect(variantCount).toBe(1024);
+  expect(new Set(Array.from({ length: variantCount }, (_, i) => variantAxes(i).join('-'))).size).toBe(variantCount);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./#generator');
+  await page.getByText('Fine-tune variants').click();
+  await expect(page.getByLabel('Accessory variant')).toBeDisabled();
+  await page.getByRole('combobox', { name: 'Accessory' }).selectOption('crown');
+  const canvas = page.locator('#generator-canvas');
+  const variants = ['expression', 'accessory', 'crisp', 'background'];
+  for (const category of variants) {
+    const control = page.locator('#' + category + '-variant');
+    await expect(control).toHaveAttribute('max', '1024');
+    const frames = new Set();
+    for (const value of [1, 2, 5, 17, 65, 257, 1024]) {
+      await control.fill(String(value));
+      const frame = await canvas.evaluate((el) => new Promise((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve(el.toDataURL('image/webp', .5))));
+      }));
+      frames.add(frame);
+    }
+    expect(frames.size, category).toBe(7);
+  }
+  await expect(page.locator('#crisp-value')).toHaveText('100%');
+  await page.getByRole('combobox', { name: 'Background' }).selectOption('paper');
+  await expect(page.getByLabel('Background variant')).toBeEnabled();
+  await page.getByRole('button', { name: 'Randomize' }).click();
+  for (const category of variants) await expect(page.locator('#' + category + '-variant')).not.toHaveValue('1024');
 });
 
 test('mobile drawer, direct links, and touch dragging work', async ({ browser, baseURL }) => {
@@ -199,6 +236,28 @@ test('mobile drawer, direct links, and touch dragging work', async ({ browser, b
   expect(pixelDuringDrag).toBeGreaterThan(200);
   await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await expect(page.getByRole('heading', { name: 'Tot Playground.' })).toBeVisible();
+  await context.close();
+});
+
+test('mobile generator keeps the preview visible and defers full-size art until export', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({
+    baseURL, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce',
+  });
+  const page = await context.newPage();
+  const artRequests = new Set();
+  page.on('request', (request) => {
+    const name = new URL(request.url()).pathname.split('/').at(-1);
+    if (/^tot-body(?:-mobile)?\.webp$/.test(name)) artRequests.add(name);
+  });
+  await page.goto('./#generator');
+  await page.locator('.generator-grid').evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top + 29));
+  const preview = await page.locator('.generator-preview').boundingBox();
+  expect(preview.y).toBeGreaterThan(62);
+  expect(preview.y).toBeLessThan(80);
+  expect([...artRequests]).toEqual(['tot-body-mobile.webp']);
+  const [mobileDownload] = await Promise.all([page.waitForEvent('download', { timeout: 7000 }), page.getByRole('button', { name: 'Download JPEG' }).tap()]);
+  expect(mobileDownload.suggestedFilename()).toBe('tatortot-happy.jpeg');
+  expect(artRequests.has('tot-body.webp')).toBe(true);
   await context.close();
 });
 

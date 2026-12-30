@@ -1,20 +1,55 @@
+import { variantAxes, variantCount } from './variants.js';
+
+const compactArtwork = matchMedia('(max-width: 650px)').matches;
 const bodyImage = new Image();
-bodyImage.src = import.meta.env.BASE_URL + 'tot-body.webp';
+bodyImage.src = import.meta.env.BASE_URL + (compactArtwork ? 'tot-body-mobile.webp' : 'tot-body.webp');
 export const artReady = bodyImage.decode().catch(() => {});
 const bodyCache = new Map();
 artReady.then(() => bodyCache.clear());
+let detailedBody;
+let detailedReady;
 
-function makeBody(crisp, gold) {
+export function loadDetailedArt() {
+  if (!compactArtwork) return artReady;
+  if (!detailedReady) {
+    detailedBody = new Image();
+    detailedBody.src = import.meta.env.BASE_URL + 'tot-body.webp';
+    detailedReady = detailedBody.decode().catch(() => {});
+  }
+  return detailedReady;
+}
+
+function makeBody(crisp, gold, source, crispVariant, detailed) {
   const reference = document.createElement('canvas');
-  reference.width = 440;
-  reference.height = 528;
+  const scale = detailed ? 3.6 : 2.2;
+  reference.width = Math.round(200 * scale);
+  reference.height = Math.round(240 * scale);
   const ctx = reference.getContext('2d');
-  ctx.scale(2.2, 2.2);
-  if (bodyImage.naturalWidth) {
-    ctx.filter = gold ? 'brightness(1.32) saturate(1.38)' :
-      'brightness(' + (1.2 - crisp * .0035) + ') saturate(' + (.68 + crisp * .005) + ') contrast(' + (.83 + crisp * .0032) + ')';
-    ctx.drawImage(bodyImage, 18, 21, 164, 196);
-    ctx.filter = 'none';
+  ctx.scale(scale, scale);
+  if (source.naturalWidth) {
+    const brightness = gold ? 1.32 : 1.2 - crisp * .0035;
+    const saturation = gold ? 1.38 : .68 + crisp * .005;
+    const contrast = gold ? 1 : .83 + crisp * .0032;
+    const nativeFilter = typeof ctx.filter === 'string';
+    if (nativeFilter) ctx.filter = 'brightness(' + brightness + ') saturate(' + saturation + ') contrast(' + contrast + ')';
+    ctx.drawImage(source, 18, 21, 164, 196);
+    if (nativeFilter) {
+      ctx.filter = 'none';
+    } else {
+      const pixels = ctx.getImageData(0, 0, reference.width, reference.height);
+      const data = pixels.data;
+      const gain = brightness * contrast;
+      const offset = 127.5 * (1 - contrast);
+      for (let i = 0; i < data.length; i += 4) {
+        if (!data[i + 3]) continue;
+        const luminance = data[i] * .2126 + data[i + 1] * .7152 + data[i + 2] * .0722;
+        const mix = luminance * (1 - saturation) * gain + offset;
+        data[i] = data[i] * saturation * gain + mix;
+        data[i + 1] = data[i + 1] * saturation * gain + mix;
+        data[i + 2] = data[i + 2] * saturation * gain + mix;
+      }
+      ctx.putImageData(pixels, 0, 0);
+    }
   } else {
     const shade = ctx.createLinearGradient(18, 50, 178, 190);
     shade.addColorStop(0, '#ffd789');
@@ -25,6 +60,7 @@ function makeBody(crisp, gold) {
     ctx.fillStyle = shade;
     ctx.fill();
     ctx.clip();
+    ctx.save();
     let state = 73;
     const rand = () => ((state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296);
     for (let i = 0; i < 355; i++) {
@@ -40,15 +76,38 @@ function makeBody(crisp, gold) {
       ctx.fill();
       ctx.restore();
     }
+    ctx.restore();
+  }
+  if (crispVariant !== undefined) {
+    const intensity = crispVariant / (variantCount - 1);
+    const pattern = variantAxes(crispVariant);
+    ctx.globalCompositeOperation = 'source-atop';
+    // Small groups of shreds toast at different rates as the crunch setting changes.
+    for (let zone = 0; zone < pattern.length; zone++) {
+      const stage = pattern[zone];
+      const x = [54, 104, 143, 70, 133][zone];
+      const y = [72, 48, 92, 166, 177][zone];
+      ctx.globalAlpha = .08 + intensity * .11;
+      for (let fleck = 0; fleck < 12 + stage * 4; fleck++) {
+        const angle = fleck * 2.39996 + stage * .37;
+        const radius = 4 + (fleck % 10) * 2.15;
+        ctx.fillStyle = (fleck + stage) % 3 === 0 ? '#71270d' : '#ffe7a3';
+        ctx.beginPath();
+        ctx.ellipse(x + Math.cos(angle) * radius, y + Math.sin(angle) * radius, 1.5 + stage * .5, .6 + intensity, angle * .38, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
   }
   return reference;
 }
 
-function bodyFor(crisp, gold) {
-  const key = gold ? 'gold' : Math.round(crisp / 2) * 2;
+function bodyFor(crisp, gold, detailed, crispVariant) {
+  const source = detailed && detailedBody?.naturalWidth ? detailedBody : bodyImage;
+  const stage = crispVariant === undefined ? Math.round(crisp / 2) * 2 : crisp;
+  const key = (detailed ? 'export-' : 'preview-') + (gold ? 'gold' : crispVariant === undefined ? stage : 'factory-' + crispVariant);
   if (!bodyCache.has(key)) {
     if (bodyCache.size >= 32) bodyCache.delete(bodyCache.keys().next().value);
-    bodyCache.set(key, makeBody(Number(key), gold));
+    bodyCache.set(key, makeBody(stage, gold, source, crispVariant, detailed));
   }
   return bodyCache.get(key);
 }
@@ -106,22 +165,30 @@ const faces = {
   surprised: { eyes: [14, 14], brows: [-3, -3], mouth: 'yell' },
 };
 
-function drawFace(ctx, expression, blink, lookX, lookY) {
+function drawFace(ctx, expression, blink, lookX, lookY, variant) {
   const face = faces[expression] || faces.happy;
   const [defaultX, defaultY] = face.look || [0, 0];
-  const y = 116;
+  const [spacing, size, arch, offset, mouth] = variantAxes(variant);
+  const y = 116 + [0, -3, 3, 6][offset];
+  const spread = [18.5, 15.5, 21.5, 24][spacing];
   ellipse(ctx, 66, 134, 9, 4, '#e36966aa');
   ellipse(ctx, 136, 134, 9, 4, '#e36966aa');
-  for (const [i, x] of [82, 119].entries()) {
+  for (const [i, x] of [100.5 - spread, 100.5 + spread].entries()) {
     const tilt = (i === 0 ? -1 : 1) * face.brows[i];
+    const browShift = [0, -4, 3.5, 6][arch];
     line(ctx, '#492322', 3.2, () => {
-      ctx.moveTo(x - 6, y - 18 + tilt);
-      ctx.quadraticCurveTo(x, y - 22, x + 6, y - 18 - tilt);
+      ctx.moveTo(x - 6, y - 18 + tilt - browShift);
+      ctx.quadraticCurveTo(x, y - 22 - browShift * 1.5, x + 6, y - 18 - tilt - browShift);
     });
-    eye(ctx, x, y + (i === 0 ? 0 : 1), face.eyes[i], Math.max(blink, face.blink || 0),
+    eye(ctx, x, y + (i === 0 ? 0 : 1), face.eyes[i] * [1, .83, 1.15, 1.28][size], Math.max(blink, face.blink || 0),
       Math.max(-1, Math.min(1, lookX + defaultX)), Math.max(-1, Math.min(1, lookY + defaultY)), face.spiral);
   }
   const ink = '#391c25';
+  ctx.save();
+  ctx.translate(102 + [0, -1.3, 1.6, 3][spacing], 146 + (y - 116) * .7 + arch * 1.2);
+  ctx.rotate([0, -.065, .07, .15][size]);
+  ctx.scale([1, .80, 1.16, 1.34][mouth], [1, 1.22, .82, 1.35][mouth]);
+  ctx.translate(-102, -146);
   if (face.mouth === 'o' || face.mouth === 'yell') {
     const shout = face.mouth === 'yell';
     ellipse(ctx, 102, 146, shout ? 12 : 6.5, shout ? 13 : 8, ink);
@@ -142,9 +209,23 @@ function drawFace(ctx, expression, blink, lookX, lookY) {
       else ctx.quadraticCurveTo(104, 153, 112, 141);
     });
   }
+  ctx.restore();
 }
 
-function drawAccessory(ctx, type, hue) {
+const accessoryCenters = { visor: [101, 116], antenna: [106, 22], bow: [101, 183], crown: [101, 22], halo: [101, 15] };
+
+function drawAccessory(ctx, type, hue, variant) {
+  const center = accessoryCenters[type];
+  if (!center) return;
+  const [palette, size, rotation, offset, trim] = variantAxes(variant);
+  const accent = [null, '#ffd890', '#8ff4dc', '#ff9acf'][palette];
+  ctx.save();
+  const [x, y] = center;
+  ctx.translate(x + [0, -5, 4, 8][offset], y + [0, 1, -3, 5][offset]);
+  ctx.rotate([0, -.17, .12, .25][rotation]);
+  const scale = [1, .87, 1.12, 1.24][size];
+  ctx.scale(scale, scale);
+  ctx.translate(-x, -y);
   if (type === 'visor') {
     ctx.beginPath();
     ctx.moveTo(62, 103);
@@ -157,25 +238,25 @@ function drawAccessory(ctx, type, hue) {
     ctx.closePath();
     const glass = ctx.createLinearGradient(70, 101, 130, 137);
     glass.addColorStop(0, '#241849');
-    glass.addColorStop(.48, '#51328d');
+    glass.addColorStop(.48, ['#51328d', '#845425', '#235f60', '#70396e'][palette]);
     glass.addColorStop(1, '#100b23');
     ctx.fillStyle = glass;
     ctx.fill();
-    ctx.strokeStyle = '#dbacff';
+    ctx.strokeStyle = accent || '#dbacff';
     ctx.lineWidth = 2.4;
     ctx.stroke();
-    line(ctx, '#ef8ef4', 2.1, () => { ctx.moveTo(69, 115); ctx.lineTo(133, 112); });
+    line(ctx, accent || '#ef8ef4', 2.1, () => { ctx.moveTo(69, 115); ctx.lineTo(133, 112); });
   } else if (type === 'antenna') {
     line(ctx, '#4c2e39', 5, () => { ctx.moveTo(102, 35); ctx.lineTo(110, 11); });
     line(ctx, '#e4b3dc', 1.8, () => { ctx.moveTo(101, 32); ctx.lineTo(109, 12); });
     ctx.shadowBlur = 11;
-    ctx.shadowColor = hue;
-    ellipse(ctx, 111, 9, 6, 6, hue);
+    ctx.shadowColor = accent || hue;
+    ellipse(ctx, 111, 9, 6, 6, accent || hue);
     ctx.shadowBlur = 0;
     ellipse(ctx, 110, 7, 2.3, 2.3, '#fff0fd');
   } else if (type === 'bow') {
     ctx.fillStyle = '#8c385d';
-    ctx.strokeStyle = '#fb9bc6';
+    ctx.strokeStyle = accent || '#fb9bc6';
     ctx.lineWidth = 1.7;
     ctx.beginPath();
     ctx.moveTo(101, 182);
@@ -190,7 +271,7 @@ function drawAccessory(ctx, type, hue) {
     ellipse(ctx, 101, 183, 5, 5, '#e987b1');
   } else if (type === 'crown') {
     ctx.fillStyle = '#e8a937';
-    ctx.strokeStyle = '#ffe6a0';
+    ctx.strokeStyle = accent || '#ffe6a0';
     ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.moveTo(75, 33);
@@ -205,20 +286,26 @@ function drawAccessory(ctx, type, hue) {
     ctx.stroke();
     ellipse(ctx, 100, 26, 4, 4, '#9d4388');
   } else if (type === 'halo') {
-    line(ctx, '#ffe4ad', 2.6, () => { ctx.ellipse(100, 13, 26, 6, -.08, 0, Math.PI * 2); });
+    line(ctx, accent || '#ffe4ad', 2.6, () => { ctx.ellipse(100, 13, 26, 6, -.08, 0, Math.PI * 2); });
   }
+  if (trim) {
+    const rimX = { visor: 121, antenna: 111, bow: 108, crown: 111, halo: 113 }[type];
+    const rimY = { visor: 119, antenna: 8, bow: 184, crown: 29, halo: 9 }[type];
+    for (let i = 0; i < trim; i++) ellipse(ctx, rimX + i * 4.4, rimY - i * 1.6, 1.4, 1.4, '#fff4d9');
+  }
+  ctx.restore();
 }
 
 export function drawTot(ctx, x, y, width, tot, motion = {}) {
-  const { angle = 0, blink = 0, lookX = 0, lookY = 0, surprise = false, gold = false, lean = 1 } = motion;
+  const { angle = 0, blink = 0, lookX = 0, lookY = 0, surprise = false, gold = false, lean = 1, detailed = false } = motion;
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
   ctx.scale(width / 200 * (tot.build || 1) * lean, width / 200);
   ctx.translate(-100, -120);
-  ctx.drawImage(bodyFor(tot.crisp, gold), 0, 0, 200, 240);
-  drawFace(ctx, surprise ? 'surprised' : tot.expression, blink, lookX, lookY);
-  drawAccessory(ctx, gold ? 'crown' : tot.accessory, tot.hue || '#e094ff');
+  ctx.drawImage(bodyFor(tot.crisp, gold, detailed, tot.crispVariant), 0, 0, 200, 240);
+  drawFace(ctx, surprise ? 'surprised' : tot.expression, blink, lookX, lookY, tot.expressionVariant);
+  drawAccessory(ctx, gold ? 'crown' : tot.accessory, tot.hue || '#e094ff', tot.accessoryVariant);
   ctx.restore();
 }
 
