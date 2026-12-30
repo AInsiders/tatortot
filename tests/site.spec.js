@@ -344,7 +344,7 @@ test('Tot Files routes load directly, survive refresh, and fit compact screens',
   await nav.getByRole('link', { name: 'Crunch science' }).click();
   await expect(page).toHaveURL(/\/science\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Anatomy of a crunch.');
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await page.getByRole('link', { name: 'All Tot Files' }).click();
   await expect(page).toHaveURL(/#guide$/);
   await expect(page.getByRole('heading', { name: 'The Tot Files.' })).toBeVisible();
