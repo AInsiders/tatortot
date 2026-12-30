@@ -1,0 +1,21 @@
+    <header class="site-header" id="top">
+      <div class="header-inner">
+        <a class="brand" href="%BASE_URL%" aria-label="TatorTot home">
+          <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#bd97ff"/><path d="M11 13v10c0 3 3.1 5 7 5s7-2 7-5V13m0 0c0 2.6-3.1 4.5-7 4.5s-7-1.9-7-4.5 3.1-4.5 7-4.5 7 1.9 7 4.5ZM15 21v2m6-2v2" fill="none" stroke="#180f27" stroke-width="1.65" stroke-linecap="round"/></svg>
+          <span>TatorTot<span class="brand-period">.</span></span>
+        </a>
+        <nav class="nav glass" id="site-nav" aria-label="Main">
+          <a href="%BASE_URL%">Home</a><a href="%BASE_URL%factory/">Factory</a><a href="%BASE_URL%tots/">The Tots</a><a href="%BASE_URL%files/">Tot Files</a><a href="%BASE_URL%about/">About</a>
+        </nav>
+        <div class="header-actions">
+          <button class="icon-button glass" id="sound-toggle" aria-label="Sound effects" aria-pressed="false"></button>
+          <button class="icon-button glass" id="settings-toggle" aria-label="Display settings" aria-expanded="false" aria-controls="settings"></button>
+          <button class="icon-button glass" id="menu-toggle" aria-label="Navigation menu" aria-expanded="false" aria-controls="site-nav"></button>
+        </div>
+        <div class="settings glass" id="settings" hidden>
+          <p class="control-title">Display settings</p>
+          <label for="motion-setting">Animation</label><select id="motion-setting"><option value="system">Follow system</option><option value="full">Full motion</option><option value="reduce">Reduced motion</option></select>
+          <label class="check-label"><input type="checkbox" id="solid-setting"> Reduce transparency</label>
+        </div>
+      </div>
+    </header>

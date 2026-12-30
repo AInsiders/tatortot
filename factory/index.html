@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#100b18" />
+    <meta name="description" content="Customize a tater tot and download a print-ready JPEG." />
+    <link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://ainsiders.github.io/tatortot/factory/" />
+    <title>Tot Factory — TatorTot</title>
+  </head>
+  <body class="inner-page">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="progress" aria-hidden="true"></div>
+    <!-- site-header: factory -->
+    <main id="main" tabindex="-1">
+      <section class="factory-page width" id="generator" aria-labelledby="generator-title">
+        <header class="factory-heading">
+          <h1 id="generator-title">Tot Factory<span>.</span></h1>
+          <p>Create your tot and download a print-ready JPEG.</p>
+        </header>
+        <div class="factory-workspace">
+          <div class="factory-preview">
+            <div class="portrait-frame"><canvas id="generator-canvas" width="768" height="768" role="img" aria-label="Your custom tot preview"></canvas></div>
+            <div class="factory-toolbar">
+              <button class="button button-secondary" id="randomize" type="button"><span data-icon="shuffle"></span> Shuffle</button>
+              <button class="button button-primary" id="download" type="button"><span data-icon="download"></span> <span class="download-label">Download JPEG</span></button>
+            </div>
+          </div>
+          <form class="factory-form" id="generator-form">
+            <div class="factory-tabs" role="tablist" aria-label="Customize your tot">
+              <button id="face-tab" type="button" role="tab" aria-selected="true" aria-controls="face-panel">Face &amp; gear</button>
+              <button id="finish-tab" type="button" role="tab" aria-selected="false" aria-controls="finish-panel" tabindex="-1">Finish</button>
+              <button id="print-tab" type="button" role="tab" aria-selected="false" aria-controls="print-panel" tabindex="-1">Print</button>
+            </div>
+            <div id="face-panel" role="tabpanel" aria-labelledby="face-tab" class="factory-panel">
+              <div class="field"><label for="expression">Expression</label><select name="expression" id="expression">
+                <option value="happy">Delighted</option><option value="dreamy">Spaced out</option><option value="paranoid">Deeply concerned</option><option value="sleepy">Asleep on duty</option><option value="existential">Existential</option><option value="chaos">Overexcited</option><option value="psychedelic">Cosmically aware</option><option value="curious">Suspiciously curious</option><option value="surprised">Caught off guard</option><option value="smug">Smug</option><option value="grumpy">Extra salty</option>
+              </select></div>
+              <div class="field"><label for="accessory">Accessory</label><select name="accessory" id="accessory">
+                <option value="none">Bare tot</option><option value="visor">Cyber shades</option><option value="antenna">Satellite aerial</option><option value="bow">Formal bow tie</option><option value="crown">Fryer royalty</option><option value="halo">Suspicious halo</option><option value="cap">Night-shift cap</option><option value="headphones">Crunch headphones</option>
+              </select></div>
+              <details class="variant-controls">
+                <summary>Fine-tune the face and gear <span>1,024 variants each</span></summary>
+                <div class="variant-inner variant-fields">
+                  <div class="field"><label for="expression-variant">Expression variant</label><input id="expression-variant" name="expressionVariant" type="number" inputmode="numeric" min="1" max="1024" step="1" value="1" /></div>
+                  <div class="field"><label for="accessory-variant">Accessory variant</label><input id="accessory-variant" name="accessoryVariant" type="number" inputmode="numeric" min="1" max="1024" step="1" value="1" /></div>
+                </div>
+              </details>
+            </div>
+            <div id="finish-panel" role="tabpanel" aria-labelledby="finish-tab" class="factory-panel" hidden>
+              <div class="field"><label for="shape">Shape</label><select id="shape" name="shape"><option value="classic">Classic cylinder</option><option value="barrel">Wide barrel</option><option value="tall">Tall cylinder</option><option value="mini">Short stack</option></select></div>
+              <div class="field"><label for="seasoning">Seasoning</label><select id="seasoning" name="seasoning"><option value="none">Plain</option><option value="salt">Sea salt</option><option value="paprika">Smoked paprika</option><option value="herb">Garden herbs</option><option value="pepper">Cracked pepper</option></select></div>
+              <div class="field"><div class="field-caption"><label for="crispiness">Crispiness</label><output id="crisp-value" for="crispiness" aria-hidden="true">72%</output></div><input name="crispiness" id="crispiness" type="range" min="0" max="100" value="72" step="1" aria-valuetext="72%" /></div>
+              <details class="variant-controls">
+                <summary>Fine-tune the crust <span>1,024 levels</span></summary>
+                <div class="variant-inner variant-fields"><div class="field"><label for="crisp-variant">Crispiness variant</label><input id="crisp-variant" name="crispVariant" type="number" inputmode="numeric" min="1" max="1024" step="1" value="738" /></div></div>
+              </details>
+            </div>
+            <div id="print-panel" role="tabpanel" aria-labelledby="print-tab" class="factory-panel" hidden>
+              <div class="field"><label for="format">Print size</label><select id="format" name="format"><option value="square">Square · 1,536 × 1,536 px</option><option value="portrait">4 × 6 in portrait · 1,200 × 1,800 px</option><option value="landscape">6 × 4 in landscape · 1,800 × 1,200 px</option></select></div>
+              <div class="field"><div class="field-caption"><label for="portrait-scale">Tot size</label><output id="portrait-scale-value" aria-hidden="true">100%</output></div><input id="portrait-scale" name="portraitScale" type="range" min="65" max="115" value="100" step="5" aria-valuetext="100%" /></div>
+              <div class="field"><div class="field-caption"><label for="tilt">Tilt</label><output id="tilt-value" aria-hidden="true">0°</output></div><input id="tilt" name="tilt" type="range" min="-25" max="25" value="0" aria-valuetext="0 degrees" /></div>
+              <p class="print-help">Your JPEG has a plain white canvas for printing.</p>
+            </div>
+            <div class="factory-form-footer">
+              <p id="generator-status" role="status"></p>
+              <button id="undo-shuffle" type="button" class="factory-text-button" hidden>Undo shuffle</button>
+              <button id="reset-factory" type="button" class="factory-text-button">Reset</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer"><div class="width footer-inner"><a class="footer-brand" href="%BASE_URL%">TatorTot<span>.</span></a><a href="%BASE_URL%factory/" class="back-top">Tot Factory</a></div></footer>
+    <script type="module" src="/src/factory.js"></script>
+  </body>
+</html>

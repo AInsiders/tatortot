@@ -165,6 +165,8 @@ const faces = {
   curious: { eyes: [10, 13], brows: [2, -2], mouth: 'smile', look: [.35, 0] },
   existential: { eyes: [10, 10], brows: [3, 3], mouth: 'flat', look: [-.20, .3], blink: .37 },
   surprised: { eyes: [14, 14], brows: [-3, -3], mouth: 'yell' },
+  smug: { eyes: [12, 10], brows: [-1, 3], mouth: 'smile', blink: .28, look: [.48, -.15] },
+  grumpy: { eyes: [12, 12], brows: [5, -5], mouth: 'grimace', blink: .32 },
 };
 
 function drawFace(ctx, expression, blink, lookX, lookY, variant) {
@@ -214,7 +216,7 @@ function drawFace(ctx, expression, blink, lookX, lookY, variant) {
   ctx.restore();
 }
 
-const accessoryCenters = { visor: [101, 116], antenna: [106, 22], bow: [101, 183], crown: [101, 22], halo: [101, 15] };
+const accessoryCenters = { visor: [101, 116], antenna: [106, 22], bow: [101, 183], crown: [101, 22], halo: [101, 15], cap: [99, 38], headphones: [100, 65] };
 
 function drawAccessory(ctx, type, hue, variant) {
   const center = accessoryCenters[type];
@@ -289,13 +291,54 @@ function drawAccessory(ctx, type, hue, variant) {
     ellipse(ctx, 100, 26, 4, 4, '#9d4388');
   } else if (type === 'halo') {
     line(ctx, accent || '#ffe4ad', 2.6, () => { ctx.ellipse(100, 13, 26, 6, -.08, 0, Math.PI * 2); });
+  } else if (type === 'cap') {
+    ctx.fillStyle = ['#482c69', '#693144', '#20514e', '#633554'][palette];
+    ctx.strokeStyle = accent || '#d0a5ed';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(53, 54);
+    ctx.bezierCurveTo(54, 8, 145, 7, 147, 51);
+    ctx.quadraticCurveTo(153, 57, 173, 63);
+    ctx.quadraticCurveTo(143, 76, 114, 63);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ellipse(ctx, 102, 39, 6, 4, accent || '#d0a5ed');
+  } else if (type === 'headphones') {
+    line(ctx, accent || '#cda1f7', 7, () => {
+      ctx.moveTo(43, 99);
+      ctx.bezierCurveTo(33, 19, 166, 19, 157, 99);
+    });
+    for (const x of [40, 160]) {
+      ellipse(ctx, x, 100, 12, 21, '#27192f');
+      ellipse(ctx, x, 100, 6, 14, accent || '#cda1f7');
+    }
   }
   if (trim) {
-    const rimX = { visor: 121, antenna: 111, bow: 108, crown: 111, halo: 113 }[type];
-    const rimY = { visor: 119, antenna: 8, bow: 184, crown: 29, halo: 9 }[type];
+    const rimX = { visor: 121, antenna: 111, bow: 108, crown: 111, halo: 113, cap: 114, headphones: 144 }[type];
+    const rimY = { visor: 119, antenna: 8, bow: 184, crown: 29, halo: 9, cap: 51, headphones: 64 }[type];
     for (let i = 0; i < trim; i++) ellipse(ctx, rimX + i * 4.4, rimY - i * 1.6, 1.4, 1.4, '#fff4d9');
   }
   ctx.restore();
+}
+
+const seasonings = {
+  salt: ['#fff1cc', 24, 1.25],
+  paprika: ['#a52c21', 38, 1.5],
+  herb: ['#4c642c', 27, 1.7],
+  pepper: ['#3e2028', 32, .9],
+};
+
+function drawSeasoning(ctx, type) {
+  if (!seasonings[type]) return;
+  const [color, count, scale] = seasonings[type];
+  for (let i = 0; i < count; i++) {
+    const angle = i * 2.39996;
+    const radius = Math.sqrt((i + 1) / count);
+    const x = 101 + Math.cos(angle) * radius * 64;
+    const y = 123 + Math.sin(angle) * radius * 81;
+    ellipse(ctx, x, y, scale * (1 + (i % 4) / 4), scale * .56, color);
+  }
 }
 
 export function drawTot(ctx, x, y, width, tot, motion = {}) {
@@ -306,9 +349,10 @@ export function drawTot(ctx, x, y, width, tot, motion = {}) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
-  ctx.scale(width / 200 * (tot.build || 1) * lean, width / 200);
+  ctx.scale(width / 200 * (tot.build || 1) * lean, width / 200 * (tot.heightScale || 1));
   ctx.translate(-100, -120);
   ctx.drawImage(bodyFor(tot.crisp, gold, detailed, tot.crispVariant, width), 0, 0, 200, 240);
+  drawSeasoning(ctx, tot.seasoning);
   drawFace(ctx, surprise ? 'surprised' : tot.expression, blink, lookX, lookY, tot.expressionVariant);
   drawAccessory(ctx, gold ? 'crown' : tot.accessory, tot.hue || '#e094ff', tot.accessoryVariant);
   ctx.restore();

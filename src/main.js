@@ -1,121 +1,8 @@
-import '@fontsource-variable/space-grotesk/wght.css';
-import '@fontsource-variable/inter/wght.css';
-import '@fontsource/ibm-plex-mono/latin-500.css';
-import './style.css';
-
-import { icon } from './icons.js';
 import { specimens, specimenId } from './data.js';
 import { artReady, blinkAt, drawTot } from './tot-art.js';
-import { beep, initPreferences, reducedMotion } from './preferences.js';
+import { beep, reducedMotion } from './preferences.js';
 import { initHero } from './hero.js';
-import { initPlayground } from './playground.js';
-import { initGenerator } from './generator.js';
-
-function initNavigation() {
-  const nav = document.querySelector('#site-nav');
-  const menu = document.querySelector('#menu-toggle');
-  const settingsButton = document.querySelector('#settings-toggle');
-  const settings = document.querySelector('#settings');
-  const links = [...nav.querySelectorAll('a')];
-  const sections = links.map((link) => document.querySelector(link.hash));
-  const progress = document.querySelector('.progress');
-  const header = document.querySelector('.site-header');
-
-  function setMenu(open) {
-    if (menu.hasChildNodes() && nav.hasAttribute('data-open') === open) return;
-    nav.toggleAttribute('data-open', open);
-    menu.setAttribute('aria-expanded', String(open));
-    menu.innerHTML = icon(open ? 'close' : 'menu');
-  }
-  function setSettings(open) {
-    settings.hidden = !open;
-    settingsButton.setAttribute('aria-expanded', String(open));
-  }
-  settingsButton.innerHTML = icon('settings');
-  settingsButton.title = 'Display settings';
-  setMenu(false);
-  menu.addEventListener('click', (event) => {
-    setMenu(!nav.hasAttribute('data-open'));
-    setSettings(false);
-    if (nav.hasAttribute('data-open') && event.detail === 0) links[0].focus();
-    beep();
-  });
-  settingsButton.addEventListener('click', (event) => {
-    setSettings(settings.hidden);
-    setMenu(false);
-    if (!settings.hidden && event.detail === 0) settings.querySelector('select').focus();
-    beep();
-  });
-  document.addEventListener('focusin', (event) => {
-    if (!nav.contains(event.target) && event.target !== menu) setMenu(false);
-    if (!settings.contains(event.target) && event.target !== settingsButton) setSettings(false);
-  });
-  links.forEach((link) => {
-    link.addEventListener('click', () => {
-      const closed = nav.hasAttribute('data-open');
-      setMenu(false);
-      if (closed) {
-        const destination = document.querySelector(link.hash);
-        destination.setAttribute('tabindex', '-1');
-        destination.focus({ preventScroll: true });
-      }
-      beep();
-    });
-  });
-  document.addEventListener('click', (event) => {
-    const path = event.composedPath();
-    if (!path.includes(menu) && !path.includes(nav)) setMenu(false);
-    if (!path.includes(settingsButton) && !path.includes(settings)) setSettings(false);
-  });
-  document.addEventListener('keydown', ({ key }) => {
-    if (key !== 'Escape') return;
-    if (!settings.hidden) {
-      setSettings(false);
-      settingsButton.focus();
-    } else if (nav.hasAttribute('data-open')) {
-      setMenu(false);
-      menu.focus();
-    }
-  });
-  matchMedia('(max-width: 900px)').addEventListener('change', () => setMenu(false));
-
-  let pending = false;
-  let active;
-  function refresh() {
-    pending = false;
-    const total = document.documentElement.scrollHeight - innerHeight;
-    const ratio = total > 0 ? Math.max(0, Math.min(1, scrollY / total)) : 0;
-    header.toggleAttribute('data-scrolled', scrollY > 32);
-    progress.style.setProperty('--progress', ratio.toFixed(4));
-    const marker = Math.min(innerHeight * .37, 250);
-    const current = ratio > .997 ? links.length - 1 : Math.max(0, sections.findLastIndex((section) => section.getBoundingClientRect().top <= marker));
-    if (active === current) return;
-    active = current;
-    links.forEach((link, index) => {
-      if (index === current) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
-    });
-  }
-  function schedule() {
-    if (!pending) {
-      pending = true;
-      requestAnimationFrame(refresh);
-    }
-  }
-  window.addEventListener('scroll', schedule, { passive: true });
-  window.addEventListener('resize', schedule, { passive: true });
-  window.addEventListener('load', schedule);
-  refresh();
-
-  const entrances = new IntersectionObserver((entries, observer) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      if (!reducedMotion() && entry.boundingClientRect.top > 120) entry.target.classList.add('motion-enter');
-      observer.unobserve(entry.target);
-    }
-  }, { threshold: .16 });
-  document.querySelectorAll('.section-heading,.about-grid > div').forEach((item) => entrances.observe(item));
-}
+import { initShell } from './shell.js';
 
 function initRoster() {
   const roster = document.querySelector('#roster');
@@ -217,15 +104,16 @@ function initRoster() {
   select(selected);
   artReady.then(() => {
     if (visible) paint(performance.now());
-    const canvas = document.querySelector('#about-tot');
-    drawTot(canvas.getContext('2d'), 180, 216, 352, specimens[8]);
   });
 }
 
-document.querySelectorAll('[data-icon]').forEach((item) => { item.innerHTML = icon(item.dataset.icon); });
-initPreferences();
-initNavigation();
-initRoster();
-initPlayground();
-initGenerator();
-initHero();
+initShell();
+if (document.querySelector('#roster')) initRoster();
+if (document.querySelector('#lab')) initHero();
+const about = document.querySelector('#about-tot');
+if (about) artReady.then(() => drawTot(about.getContext('2d'), 180, 216, 352, specimens[8]));
+
+const oldPages = { '#generator': 'factory/', '#tots': 'tots/', '#guide': 'files/', '#about': 'about/' };
+if (document.querySelector('#lab') && oldPages[location.hash]) {
+  location.replace(import.meta.env.BASE_URL + oldPages[location.hash]);
+}

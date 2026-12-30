@@ -196,7 +196,8 @@ export function initHero() {
     ctx.globalAlpha = 1;
   }
 
-  const characters = staging.map(([x, y, size, tilt, layer], index) => {
+  const positions = hero.hasAttribute('data-solo') ? [staging[0]] : staging;
+  const characters = positions.map(([x, y, size, tilt, layer], index) => {
     const tot = specimens[index];
     const button = document.createElement('button');
     button.type = 'button';
@@ -293,7 +294,7 @@ export function initHero() {
       hero.style.setProperty('--grid-y', (driftY * 13 - scroll * .017).toFixed(2) + 'px');
       hero.style.setProperty('--diagram-x', (driftX * 25).toFixed(2) + 'px');
       hero.style.setProperty('--diagram-y', (driftY * 17 + scroll * .028).toFixed(2) + 'px');
-      if (!escapeDone && now > 22500 && scroll < height * .4) {
+      if (characters[5] && !escapeDone && now > 22500 && scroll < height * .4) {
         escapeDone = true;
         characters[5].activated = now;
         characters[5].vx = 25;

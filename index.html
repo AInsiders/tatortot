@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#100b18" />
-    <meta name="description" content="Welcome to TatorTot's Crunch Lab. Meet ten crispy specimens, test snack physics, and create a tot of your own." />
+    <meta name="description" content="Welcome to TatorTot's Crunch Lab. Meet ten crispy specimens, make a tot of your own, and explore how tots get their crunch." />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="TatorTot — The Crunch Lab" />
     <meta property="og:description" content="An extremely official facility for tater tots with questionable impulse control." />
@@ -12,7 +12,7 @@
     <meta property="og:image" content="https://ainsiders.github.io/tatortot/social.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Show Me Your Tots. Golden tater tots float inside a violet observation chamber." />
+    <meta property="og:image:alt" content="Show Me Your Tots. A golden tater tot floats inside a violet observation chamber." />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href="https://ainsiders.github.io/tatortot/" />
     <link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml" />
@@ -26,29 +26,9 @@
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="progress" aria-hidden="true"></div>
-    <header class="site-header" id="top">
-      <div class="header-inner">
-        <a class="brand" href="#lab" aria-label="TatorTot home">
-          <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#bd97ff"/><path d="M11 13v10c0 3 3.1 5 7 5s7-2 7-5V13m0 0c0 2.6-3.1 4.5-7 4.5s-7-1.9-7-4.5 3.1-4.5 7-4.5 7 1.9 7 4.5ZM15 21v2m6-2v2" fill="none" stroke="#180f27" stroke-width="1.65" stroke-linecap="round"/></svg>
-          <span>TatorTot<span class="brand-period">.</span></span>
-        </a>
-        <nav class="nav glass" id="site-nav" aria-label="Main">
-          <a href="#lab" aria-current="location">The Lab</a><a href="#tots">The Tots</a><a href="#playground">Playground</a><a href="#generator">Factory</a><a href="#guide">Tot Files</a><a href="#about">About</a>
-        </nav>
-        <div class="header-actions">
-          <button class="icon-button glass" id="sound-toggle" aria-label="Sound effects" aria-pressed="false"></button>
-          <button class="icon-button glass" id="settings-toggle" aria-label="Display settings" aria-expanded="false" aria-controls="settings"></button>
-          <button class="icon-button glass" id="menu-toggle" aria-label="Navigation menu" aria-expanded="false" aria-controls="site-nav"></button>
-        </div>
-        <div class="settings glass" id="settings" hidden>
-          <p class="control-title">Display settings</p>
-          <label for="motion-setting">Animation</label><select id="motion-setting"><option value="system">Follow system</option><option value="full">Full motion</option><option value="reduce">Reduced motion</option></select>
-          <label class="check-label"><input type="checkbox" id="solid-setting"> Reduce transparency</label>
-        </div>
-      </div>
-    </header>
+    <!-- site-header: home -->
     <main id="main" tabindex="-1">
-      <section class="hero" id="lab" aria-labelledby="hero-title">
+      <section class="hero" id="lab" data-solo aria-labelledby="hero-title">
         <div class="scene" aria-hidden="true">
           <div class="scene-light"></div><div class="scene-grid"></div><div class="scene-floor"></div>
           <div class="scene-vignette"></div><canvas id="hero-particles"></canvas>
@@ -58,7 +38,7 @@
             <div class="hero-kicker"><span></span> THE CRUNCH LAB</div>
             <h1 id="hero-title"><span class="sr-only">Show Me Your Tots.</span><span class="hero-heading" aria-hidden="true">Show Me Your</span><span class="word-slot" aria-hidden="true"><span id="hero-word"></span><span class="word-period">.</span></span></h1>
             <p>An extremely official research facility for tater tots with questionable impulse control.</p>
-            <div class="hero-actions"><a class="button button-primary" href="#tots">Meet the Tots <span data-icon="arrow-up-right"></span></a><button class="button button-secondary" type="button" id="replay"><span data-icon="replay"></span> Replay reveal</button></div>
+            <div class="hero-actions"><a class="button button-primary" href="%BASE_URL%factory/">Build a Tot <span data-icon="arrow-up-right"></span></a><button class="button button-secondary" type="button" id="replay"><span data-icon="replay"></span> Replay reveal</button></div>
           </div>
           <div class="chamber" id="hero-chamber" aria-label="Interactive specimen chamber">
             <svg class="chamber-diagram" viewBox="0 0 700 680" aria-hidden="true">
@@ -85,139 +65,26 @@
             </svg>
             <div id="hero-tots"></div>
             <div class="spec-label spec-label-main"><span>TT–01</span> <b>SPUDNIK</b></div>
-            <div class="spec-label spec-label-secondary"><span>TT–09</span> <b>CRISPCUIT</b></div>
           </div>
           <div class="hero-bottom">
-            <div class="lab-status"><span></span> CONTAINMENT ACTIVE</div>
-            <a class="scroll-cue" href="#tots"><span class="mouse-wheel" aria-hidden="true"></span><span>SCROLL TO EXPLORE</span></a>
-            <div class="scene-index">OBSERVATION DECK <span>01 / 04</span></div>
+            <a class="scroll-cue" href="#explore"><span class="mouse-wheel" aria-hidden="true"></span><span>SCROLL TO EXPLORE</span></a>
           </div>
           <p class="sr-only" id="hero-announcement" role="status"></p>
           <div class="hero-message" id="hero-message" aria-hidden="true"></div>
         </div>
       </section>
-      <section class="site-section roster-section" id="tots" aria-labelledby="tots-title">
+      <section class="site-section directory-section" id="explore" aria-labelledby="explore-title">
         <div class="width">
-          <div class="section-heading">
-            <div><p class="eyebrow"><span></span> 01 / THE SPECIMENS</p><h2 id="tots-title">Meet the Tots<span>.</span></h2></div>
-            <p>Ten specimens. Zero peer review. Select a tot to open its personnel file.</p>
-          </div>
-          <p class="roster-hint">Swipe to browse specimens</p>
-          <div class="roster-grid" id="roster" role="group" aria-label="Specimen roster"></div>
-          <article class="dossier" id="dossier" aria-labelledby="dossier-name">
-            <div class="dossier-title"><p class="micro" id="dossier-id">SPECIMEN TT–01</p><h3 id="dossier-name">Spudnik</h3><span id="dossier-trait"></span></div>
-            <p id="dossier-bio"></p>
-            <div class="dossier-origin"><p class="micro">ORIGIN REPORT</p><p id="dossier-origin"></p></div>
-          </article>
-          <p class="sr-only" id="roster-status" role="status"></p>
-        </div>
-      </section>
-      <section class="site-section playground-section" id="playground" aria-labelledby="playground-title">
-        <div class="width">
-          <div class="section-heading">
-            <div><p class="eyebrow"><span></span> 02 / SNACK PHYSICS</p><h2 id="playground-title">Tot Playground<span>.</span></h2></div>
-            <p>Fling a tot. Cancel gravity. Disregard the crumbs. The lab has a broom.</p>
-          </div>
-          <div class="workbench">
-            <div class="play-toolbar">
-              <div class="field gravity-field"><div class="field-caption"><label for="gravity">Gravity</label><output id="gravity-value" for="gravity" aria-hidden="true">100%</output></div><input id="gravity" type="range" min="0" max="200" value="100" step="5" aria-valuetext="100%" /></div>
-              <div class="play-actions">
-                <button class="button tool-button" id="zero-gravity" aria-pressed="false"><span data-icon="orbit"></span> Zero gravity</button>
-                <button class="button tool-button" id="slow-motion" aria-pressed="false"><span data-icon="clock"></span> Slow motion</button>
-                <button class="button tool-button" id="crumb-burst"><span data-icon="spark"></span> Crumb burst</button>
-                <button class="button tool-button" id="reset-scene"><span data-icon="replay"></span> Reset</button>
-              </div>
-            </div>
-            <div class="arena" id="arena">
-              <canvas id="play-canvas" tabindex="0" aria-label="Interactive tot physics chamber" aria-describedby="arena-help"></canvas>
-              <div class="arena-caption"><span></span> PHYSICS CHAMBER</div>
-              <p id="arena-help">Drag and release a tot to fling it.<span class="arena-keyboard"> Keyboard <kbd>Tab</kbd> to enter, <kbd>Space</kbd> to select, arrows to nudge.</span></p>
-            </div>
-          </div>
-          <p class="sr-only" id="play-status" role="status"></p>
-        </div>
-      </section>
-      <section class="site-section generator-section" id="generator" aria-labelledby="generator-title">
-        <div class="width">
-          <div class="section-heading">
-            <div><p class="eyebrow"><span></span> 03 / CUSTOM CULTURES</p><h2 id="generator-title">Tot Factory<span>.</span></h2></div>
-            <p>Give a tot a face, a wardrobe, and a fully documented crust. Stage it in the factory and take its portrait home.</p>
-          </div>
-          <div class="generator-grid">
-            <div class="generator-preview">
-              <canvas id="generator-canvas" width="768" height="768" role="img" aria-label="Your custom tot preview"></canvas>
-              <span class="preview-label"><span></span> LIVE PREVIEW</span>
-              <span class="preview-size">1536 × 1536 JPEG</span>
-            </div>
-            <form class="generator-form" id="generator-form">
-              <div class="generator-fields">
-                <div class="field"><label for="expression">Expression</label><select name="expression" id="expression">
-                  <option value="happy">Delighted</option><option value="dreamy">Spaced out</option><option value="paranoid">Deeply concerned</option><option value="sleepy">Asleep on duty</option><option value="existential">Existential</option><option value="chaos">Overexcited</option><option value="psychedelic">Cosmically aware</option><option value="curious">Suspiciously curious</option>
-                </select></div>
-                <div class="field"><label for="accessory">Accessory</label><select name="accessory" id="accessory">
-                  <option value="none">Bare tot</option><option value="visor">Cyber shades</option><option value="antenna">Satellite aerial</option><option value="bow">Formal bow tie</option><option value="crown">Fryer royalty</option><option value="halo">Suspicious halo</option>
-                </select></div>
-                <div class="field"><div class="field-caption"><label for="crispiness">Crispiness</label><output id="crisp-value" for="crispiness" aria-hidden="true">72%</output></div><input name="crispiness" id="crispiness" type="range" min="0" max="100" value="72" step="1" aria-valuetext="72%" /></div>
-                <div class="field"><label for="background">Background</label><select name="background" id="background">
-                  <option value="nebula">Violet assembly bay</option><option value="crimson">Crimson kiln</option><option value="amber">Golden packing line</option><option value="aqua">Cryogenic testing bay</option><option value="daylight">Day shift studio</option>
-                </select></div>
-              </div>
-              <details class="variant-controls">
-                <summary>Fine-tune variants <span>1,024 per family</span></summary>
-                <div class="variant-inner">
-                  <p id="variant-help">Slide to browse or type a number from 1 to 1,024. Choose an accessory to unlock its variants.</p>
-                  <div class="variant-fields" role="group" aria-label="Variant numbers" aria-describedby="variant-help">
-                    <div class="field"><label for="expression-variant">Expression variant</label><input id="expression-variant" name="expressionVariant" type="number" inputmode="numeric" min="1" max="1024" step="1" value="1" /></div>
-                    <div class="field"><label for="accessory-variant">Accessory variant</label><input id="accessory-variant" name="accessoryVariant" type="number" inputmode="numeric" min="1" max="1024" step="1" value="1" /></div>
-                    <div class="field"><label for="crisp-variant">Crispiness variant</label><input id="crisp-variant" name="crispVariant" type="number" inputmode="numeric" min="1" max="1024" step="1" value="738" /></div>
-                    <div class="field"><label for="background-variant">Background variant</label><input id="background-variant" name="backgroundVariant" type="number" inputmode="numeric" min="1" max="1024" step="1" value="1" /></div>
-                  </div>
-                </div>
-              </details>
-              <div class="generator-actions">
-                <button class="button button-secondary" type="button" id="randomize"><span data-icon="shuffle"></span> Randomize</button>
-                <button class="button button-primary" type="button" id="download"><span data-icon="download"></span><span class="download-label">Download JPEG</span></button>
-              </div>
-              <div class="factory-feedback">
-                <p class="generator-note" id="generator-status" role="status">Includes passport-grade crunch.</p>
-                <button class="undo-shuffle" id="undo-shuffle" type="button" hidden><span data-icon="replay"></span> Undo shuffle</button>
-              </div>
-            </form>
-          </div>
-        </div>
-      </section>
-      <section class="site-section guide-section" id="guide" aria-labelledby="guide-title">
-        <div class="width">
-          <div class="section-heading">
-            <div><p class="eyebrow"><span></span> THE REFERENCE SHELF</p><h2 id="guide-title">The Tot Files<span>.</span></h2></div>
-            <p>Make a batch, meet the Oregon origins, and learn how a potato gets its crunch.</p>
-          </div>
+          <div class="section-heading"><h2 id="explore-title">Explore TatorTot<span>.</span></h2></div>
           <div class="guide-grid">
-            <a class="guide-card" href="%BASE_URL%recipe/"><h3>How to make tots</h3><p>A sheet-pan recipe with a crisp outside and a tender center.</p><span class="guide-arrow" data-icon="arrow-up-right"></span></a>
-            <a class="guide-card" href="%BASE_URL%history/"><h3>A short history</h3><p>How French-fry trimmings in Oregon made it to the grocery aisle.</p><span class="guide-arrow" data-icon="arrow-up-right"></span></a>
-            <a class="guide-card" href="%BASE_URL%science/"><h3>Why tots crunch</h3><p>The roles of starch, steam, and browning in one bite.</p><span class="guide-arrow" data-icon="arrow-up-right"></span></a>
-          </div>
-        </div>
-      </section>
-      <section class="site-section about-section" id="about" aria-labelledby="about-title">
-        <div class="width about-grid">
-          <div>
-            <p class="eyebrow"><span></span> 04 / THE INSTITUTE</p>
-            <h2 id="about-title">Small potatoes.<br /><em>Big questions.</em></h2>
-            <p>TatorTot is a fictional institute devoted to the study of sentient shredded potatoes. Our mission is to advance the science of crunch, determine how many feelings can fit inside a cylinder, and retrieve specimen TT–06 from the ventilation system.</p>
-            <p>Our research is peer-reviewed by whichever tot is awake.</p>
-          </div>
-          <div class="about-art">
-            <div class="seal-rings" aria-hidden="true"><span></span><span></span><span></span></div>
-            <canvas id="about-tot" width="360" height="432" role="img" aria-label="A tater tot in purple futuristic sunglasses"></canvas>
-            <span class="seal-caption">DEPARTMENT OF APPLIED CRUNCH</span>
+            <a class="guide-card" href="%BASE_URL%factory/"><h3>Tot Factory</h3><p>Give a tot a look of its own and take home a JPEG.</p><span class="guide-arrow" data-icon="arrow-up-right"></span></a>
+            <a class="guide-card" href="%BASE_URL%tots/"><h3>Meet the Tots</h3><p>Ten specimens. Zero peer review.</p><span class="guide-arrow" data-icon="arrow-up-right"></span></a>
+            <a class="guide-card" href="%BASE_URL%files/"><h3>The Tot Files</h3><p>Recipes, history, and the science of a good crunch.</p><span class="guide-arrow" data-icon="arrow-up-right"></span></a>
           </div>
         </div>
       </section>
     </main>
-    <footer class="site-footer">
-      <div class="width footer-inner"><div><a class="footer-brand" href="#lab">TatorTot<span>.</span></a><p>A division of absolutely nothing.</p></div><a class="back-top" href="#lab">Back to the lab <span data-icon="arrow-up"></span></a></div>
-    </footer>
+    <footer class="site-footer"><div class="width footer-inner"><a class="footer-brand" href="%BASE_URL%">TatorTot<span>.</span></a><a href="%BASE_URL%factory/" class="back-top">Tot Factory</a></div></footer>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
