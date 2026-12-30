@@ -137,7 +137,7 @@ test('playground supports mouse drag, fling, all controls, and keyboard nudges',
   await expect(page.locator('#play-status')).toContainText('Frywire nudged up');
 });
 
-test('factory updates every option and exports a 1536px JPEG with a print-white background', async ({ page }) => {
+test('factory updates every option and exports a centered 1536px JPEG set in the factory', async ({ page }) => {
   await page.goto('./#generator');
   const expression = page.getByRole('combobox', { name: 'Expression' });
   const accessory = page.getByRole('combobox', { name: 'Accessory' });
@@ -145,8 +145,9 @@ test('factory updates every option and exports a 1536px JPEG with a print-white 
   await accessory.selectOption('visor');
   await page.getByRole('slider', { name: 'Crispiness' }).fill('95');
   const background = page.getByRole('combobox', { name: 'Background' });
-  await background.selectOption('paper');
-  await expect(page.getByRole('img', { name: /Existential tot, Cyber shades, 95% crispy, Print studio · white background/ })).toBeVisible();
+  await background.selectOption('daylight');
+  await expect(page.getByRole('img', { name: /Existential tot, Cyber shades, 95% crispy, Day shift studio background/ })).toBeVisible();
+  await expect(page.locator('#generator')).toHaveAttribute('data-factory-ready');
   await expect(page.locator('#crisp-value')).toHaveText('95%');
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download JPEG' }).click()]);
   expect(download.suggestedFilename()).toBe('tatortot-existential.jpeg');
@@ -161,17 +162,19 @@ test('factory updates every option and exports a 1536px JPEG with a print-white 
     return {
       size: [bitmap.width, bitmap.height],
       corner: [...ctx.getImageData(0, 0, 1, 1).data],
-      center: [...ctx.getImageData(768, 768, 1, 1).data],
+      center: [...ctx.getImageData(768, 675, 1, 1).data],
+      backgroundDetails: new Set(Array.from({ length: 10 }, (_, i) => [...ctx.getImageData(200, 150 + i * 65, 1, 1).data].join(','))).size,
     };
   }, bytes.toString('base64'));
   expect(decoded.size).toEqual([1536, 1536]);
-  expect(decoded.corner).toEqual([255, 255, 255, 255]);
-  expect(decoded.center).not.toEqual(decoded.corner);
+  expect(decoded.corner[3]).toBe(255);
+  expect(decoded.center[0]).toBeGreaterThan(decoded.center[2] + 35);
+  expect(decoded.backgroundDetails).toBeGreaterThan(5);
   await expect(page.locator('#generator-status')).toContainText('portrait exported');
   await page.getByRole('button', { name: 'Randomize' }).click();
   await expect(expression).not.toHaveValue('existential');
   await expect(accessory).not.toHaveValue('visor');
-  await expect(background).not.toHaveValue('paper');
+  await expect(background).not.toHaveValue('daylight');
 });
 
 test('Tot Factory exposes 1,024 distinct variant recipes per family and renders changes for all four controls', async ({ page }) => {
@@ -198,7 +201,7 @@ test('Tot Factory exposes 1,024 distinct variant recipes per family and renders 
     expect(frames.size, category).toBe(7);
   }
   await expect(page.locator('#crisp-value')).toHaveText('100%');
-  await page.getByRole('combobox', { name: 'Background' }).selectOption('paper');
+  await page.getByRole('combobox', { name: 'Background' }).selectOption('daylight');
   await expect(page.getByLabel('Background variant')).toBeEnabled();
   await page.getByRole('button', { name: 'Randomize' }).click();
   for (const category of variants) await expect(page.locator('#' + category + '-variant')).not.toHaveValue('1024');
@@ -247,17 +250,21 @@ test('mobile generator keeps the preview visible and defers full-size art until 
   const artRequests = new Set();
   page.on('request', (request) => {
     const name = new URL(request.url()).pathname.split('/').at(-1);
-    if (/^tot-body(?:-mobile)?\.webp$/.test(name)) artRequests.add(name);
+    if (/^(?:tot-body|factory-bay)(?:-mobile)?\.webp$/.test(name)) artRequests.add(name);
   });
+  await page.goto('./');
+  expect([...artRequests]).toEqual(['tot-body-mobile.webp']);
   await page.goto('./#generator');
+  await expect(page.locator('#generator')).toHaveAttribute('data-factory-ready');
   await page.locator('.generator-grid').evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top + 29));
   const preview = await page.locator('.generator-preview').boundingBox();
   expect(preview.y).toBeGreaterThan(62);
   expect(preview.y).toBeLessThan(80);
-  expect([...artRequests]).toEqual(['tot-body-mobile.webp']);
+  expect([...artRequests].sort()).toEqual(['factory-bay-mobile.webp', 'tot-body-mobile.webp']);
   const [mobileDownload] = await Promise.all([page.waitForEvent('download', { timeout: 7000 }), page.getByRole('button', { name: 'Download JPEG' }).tap()]);
   expect(mobileDownload.suggestedFilename()).toBe('tatortot-happy.jpeg');
   expect(artRequests.has('tot-body.webp')).toBe(true);
+  expect(artRequests.has('factory-bay.webp')).toBe(true);
   await context.close();
 });
 

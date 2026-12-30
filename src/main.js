@@ -19,6 +19,7 @@ function initNavigation() {
   const links = [...nav.querySelectorAll('a')];
   const sections = links.map((link) => document.querySelector(link.hash));
   const progress = document.querySelector('.progress');
+  const header = document.querySelector('.site-header');
 
   function setMenu(open) {
     nav.toggleAttribute('data-open', open);
@@ -77,6 +78,7 @@ function initNavigation() {
     pending = false;
     const total = document.documentElement.scrollHeight - innerHeight;
     const ratio = total > 0 ? Math.max(0, Math.min(1, scrollY / total)) : 0;
+    header.toggleAttribute('data-scrolled', scrollY > 32);
     progress.style.setProperty('--progress', ratio.toFixed(4));
     const marker = Math.min(innerHeight * .37, 250);
     const current = ratio > .997 ? links.length - 1 : Math.max(0, sections.findLastIndex((section) => section.getBoundingClientRect().top <= marker));

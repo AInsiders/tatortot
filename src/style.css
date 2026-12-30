@@ -160,6 +160,7 @@ h1, h2, h3 { font-family: var(--display); }
 #arena-help { bottom: 9px; right: 12px; }
 kbd { font: inherit; color: #f4ddff; }
 .generator-section { background: radial-gradient(ellipse at 86% 50%,#2e173887,transparent 57%),#120e18; }
+.generator-section[data-factory-ready] { background: linear-gradient(110deg,#130e18f8 20%,#190f22da 65%,#130d18ec), var(--factory-wall) center / cover; }
 .generator-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .generator-preview { position: relative; min-height: 370px; background: radial-gradient(ellipse at center,var(--preview-edge,#1c122d),#170f21); display: grid; place-items: center; }
 .generator-preview canvas { width: 100%; height: 100%; max-height: 450px; object-fit: contain; }
@@ -230,6 +231,7 @@ input[type="number"]:disabled { opacity: .55; }
   :root { --paper:#faf5ff; --mobile-preview-height: clamp(176px,29svh,244px); }
   html { scroll-padding-top: calc(78px + env(safe-area-inset-top)); }
   .site-header { padding-top: env(safe-area-inset-top); }
+  .site-header[data-scrolled] { background: linear-gradient(#100b16f5 70%,#100b16ed); }
   .header-inner { width: calc(100% - 28px); height: 62px; }
   .brand { gap: 7px; font-size: 1.28rem; }
   .brand svg { width: 31px; height: 31px; }
