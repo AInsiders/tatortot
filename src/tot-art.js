@@ -1,4 +1,5 @@
 import { variantAxes, variantCount } from './variants.js';
+import { drawFactoryFace } from './factory-face.js';
 
 const compactArtwork = matchMedia('(max-width: 650px)').matches;
 const bodyImage = new Image();
@@ -227,16 +228,21 @@ const accessoryTrim = {
   scarf: [126, 173], badge: [135, 157], flower: [147, 49], chef: [112, 36],
 };
 
-function drawAccessory(ctx, type, hue, variant) {
+function lightAccent(hex) {
+  const rgb = Number.parseInt(hex.slice(1), 16);
+  return 'rgb(' + [16, 8, 0].map((shift) => Math.round(((rgb >> shift) & 255) * .65 + 255 * .35)).join(',') + ')';
+}
+
+function drawAccessory(ctx, type, hue, variant, customColor, sizePercent = 100) {
   const center = accessoryCenters[type];
   if (!center) return;
   const [palette, size, rotation, offset, trim] = variantAxes(variant);
-  const accent = [null, '#ffd890', '#8ff4dc', '#ff9acf'][palette];
+  const accent = customColor ? lightAccent(customColor) : [null, '#ffd890', '#8ff4dc', '#ff9acf'][palette];
   ctx.save();
   const [x, y] = center;
   ctx.translate(x + [0, -5, 4, 8][offset], y + [0, 1, -3, 5][offset]);
   ctx.rotate([0, -.17, .12, .25][rotation]);
-  const scale = [1, .87, 1.12, 1.24][size];
+  const scale = [1, .87, 1.12, 1.24][size] * sizePercent / 100;
   ctx.scale(scale, scale);
   ctx.translate(-x, -y);
   if (type === 'visor') {
@@ -251,7 +257,7 @@ function drawAccessory(ctx, type, hue, variant) {
     ctx.closePath();
     const glass = ctx.createLinearGradient(70, 101, 130, 137);
     glass.addColorStop(0, '#241849');
-    glass.addColorStop(.48, ['#51328d', '#845425', '#235f60', '#70396e'][palette]);
+    glass.addColorStop(.48, customColor || ['#51328d', '#845425', '#235f60', '#70396e'][palette]);
     glass.addColorStop(1, '#100b23');
     ctx.fillStyle = glass;
     ctx.fill();
@@ -264,11 +270,11 @@ function drawAccessory(ctx, type, hue, variant) {
     line(ctx, '#e4b3dc', 1.8, () => { ctx.moveTo(101, 32); ctx.lineTo(109, 12); });
     ctx.shadowBlur = 11;
     ctx.shadowColor = accent || hue;
-    ellipse(ctx, 111, 9, 6, 6, accent || hue);
+    ellipse(ctx, 111, 9, 6, 6, customColor || accent || hue);
     ctx.shadowBlur = 0;
     ellipse(ctx, 110, 7, 2.3, 2.3, '#fff0fd');
   } else if (type === 'bow') {
-    ctx.fillStyle = '#8c385d';
+    ctx.fillStyle = customColor || '#8c385d';
     ctx.strokeStyle = accent || '#fb9bc6';
     ctx.lineWidth = 1.7;
     ctx.beginPath();
@@ -283,7 +289,7 @@ function drawAccessory(ctx, type, hue, variant) {
     ctx.stroke();
     ellipse(ctx, 101, 183, 5, 5, '#e987b1');
   } else if (type === 'crown') {
-    ctx.fillStyle = '#e8a937';
+    ctx.fillStyle = customColor || '#e8a937';
     ctx.strokeStyle = accent || '#ffe6a0';
     ctx.lineWidth = 1.8;
     ctx.beginPath();
@@ -299,9 +305,9 @@ function drawAccessory(ctx, type, hue, variant) {
     ctx.stroke();
     ellipse(ctx, 100, 26, 4, 4, '#9d4388');
   } else if (type === 'halo') {
-    line(ctx, accent || '#ffe4ad', 2.6, () => { ctx.ellipse(100, 13, 26, 6, -.08, 0, Math.PI * 2); });
+    line(ctx, customColor || accent || '#ffe4ad', 2.6, () => { ctx.ellipse(100, 13, 26, 6, -.08, 0, Math.PI * 2); });
   } else if (type === 'cap') {
-    ctx.fillStyle = ['#482c69', '#693144', '#20514e', '#633554'][palette];
+    ctx.fillStyle = customColor || ['#482c69', '#693144', '#20514e', '#633554'][palette];
     ctx.strokeStyle = accent || '#d0a5ed';
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -320,10 +326,10 @@ function drawAccessory(ctx, type, hue, variant) {
     });
     for (const x of [40, 160]) {
       ellipse(ctx, x, 100, 12, 21, '#27192f');
-      ellipse(ctx, x, 100, 6, 14, accent || '#cda1f7');
+      ellipse(ctx, x, 100, 6, 14, customColor || accent || '#cda1f7');
     }
   } else if (type === 'beanie') {
-    const yarn = ['#7b3bb5', '#8d561f', '#247369', '#a53a6a'][palette];
+    const yarn = customColor || ['#7b3bb5', '#8d561f', '#247369', '#a53a6a'][palette];
     ellipse(ctx, 101, 12, 10, 10, accent || '#dd9cff');
     ctx.fillStyle = yarn;
     ctx.beginPath();
@@ -334,7 +340,7 @@ function drawAccessory(ctx, type, hue, variant) {
     ctx.fill();
     line(ctx, accent || '#e1adff', 12, () => { ctx.moveTo(51, 49); ctx.quadraticCurveTo(102, 56, 148, 49); });
   } else if (type === 'goggles') {
-    const rim = accent || '#a6d0ff';
+    const rim = customColor || accent || '#a6d0ff';
     line(ctx, '#2b1d39', 8, () => { ctx.moveTo(43, 115); ctx.lineTo(157, 115); });
     for (const x of [80, 122]) {
       ellipse(ctx, x, 115, 20, 16, rim);
@@ -342,23 +348,23 @@ function drawAccessory(ctx, type, hue, variant) {
       line(ctx, '#e4f4f8', 1.4, () => { ctx.moveTo(x - 9, 115); ctx.lineTo(x + 5, 109); });
     }
   } else if (type === 'scarf') {
-    const knit = ['#833256', '#8c4c2b', '#327969', '#bd4e76'][palette];
+    const knit = customColor || ['#833256', '#8c4c2b', '#327969', '#bd4e76'][palette];
     line(ctx, knit, 18, () => { ctx.moveTo(43, 167); ctx.quadraticCurveTo(96, 188, 154, 167); });
     line(ctx, knit, 13, () => { ctx.moveTo(130, 178); ctx.lineTo(144, 207); });
     line(ctx, accent || '#ffc5d8', 3, () => { ctx.moveTo(136, 198); ctx.lineTo(149, 194); });
   } else if (type === 'badge') {
     ellipse(ctx, 139, 160, 15, 15, '#5d314c');
-    ellipse(ctx, 139, 160, 11, 11, accent || '#ffd09a');
+    ellipse(ctx, 139, 160, 11, 11, customColor || accent || '#ffd09a');
     line(ctx, '#4e2948', 2, () => { ctx.moveTo(134, 160); ctx.lineTo(138, 164); ctx.lineTo(145, 155); });
   } else if (type === 'flower') {
     line(ctx, '#4d682c', 3, () => { ctx.moveTo(142, 70); ctx.quadraticCurveTo(155, 61, 148, 51); });
     for (let i = 0; i < 5; i++) {
       const angle = i * Math.PI * .4;
-      ellipse(ctx, 148 + Math.cos(angle) * 9, 49 + Math.sin(angle) * 9, 6, 6, accent || '#ffd1eb');
+      ellipse(ctx, 148 + Math.cos(angle) * 9, 49 + Math.sin(angle) * 9, 6, 6, customColor || accent || '#ffd1eb');
     }
     ellipse(ctx, 148, 49, 5, 5, '#de9b47');
   } else if (type === 'chef') {
-    const cotton = ['#fff2d9', '#ffdda8', '#d6f1e6', '#ffe6f2'][palette];
+    const cotton = customColor || ['#fff2d9', '#ffdda8', '#d6f1e6', '#ffe6f2'][palette];
     for (const [x, y, r] of [[70, 24, 17], [101, 15, 24], [131, 24, 19]]) ellipse(ctx, x, y, r, r, cotton);
     ctx.fillStyle = cotton;
     ctx.fillRect(64, 24, 73, 23);
@@ -405,8 +411,10 @@ export function drawTot(ctx, x, y, width, tot, motion = {}) {
   ctx.translate(-100, -120);
   ctx.drawImage(bodyFor(tot.crisp, gold, detailed, tot.crispVariant, width), 0, 0, 200, 240);
   drawSeasoning(ctx, tot.seasoning);
-  drawFace(ctx, surprise ? 'surprised' : tot.expression, blink, lookX, lookY, tot.expressionVariant);
-  drawAccessory(ctx, gold ? 'crown' : tot.accessory, tot.hue || '#e094ff', tot.accessoryVariant);
+  if (tot.eyeStyle) drawFactoryFace(ctx, tot);
+  else drawFace(ctx, surprise ? 'surprised' : tot.expression, blink, lookX, lookY, tot.expressionVariant);
+  drawAccessory(ctx, gold ? 'crown' : tot.accessory, tot.hue || '#e094ff', tot.accessoryVariant,
+    tot.accessoryCustomColor ? tot.accessoryColor : null, tot.accessorySize);
   ctx.restore();
 }
 

@@ -2,6 +2,7 @@ import { artReady, drawTot, loadDetailedArt } from './tot-art.js';
 import { beep } from './preferences.js';
 import { variantCount } from './variants.js';
 import { initStyleLibrary } from './style-library.js';
+import { featureVariant, migrateFace } from './factory-face.js';
 
 const formats = {
   square: [1536, 1536],
@@ -19,7 +20,7 @@ function variantIndex(value) {
   return Math.round(Math.max(1, Math.min(variantCount, Number(value) || 1))) - 1;
 }
 
-function drawPortrait(canvas, recipe, detailed) {
+function drawPortrait(canvas, recipe, detailed, zoom = 1) {
   const ctx = canvas.getContext('2d', { alpha: !detailed });
   const [formatWidth, formatHeight] = formats[recipe.format];
   const scale = Math.min(canvas.width / formatWidth, canvas.height / formatHeight);
@@ -27,9 +28,20 @@ function drawPortrait(canvas, recipe, detailed) {
   const height = formatHeight * scale;
   const [build, heightScale] = shapes[recipe.shape];
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = '#fff';
-  ctx.fillRect((canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
-  const size = Math.min(width, height) * .66 * recipe.portraitScale / 100;
+  const left = (canvas.width - width) / 2;
+  const top = (canvas.height - height) / 2;
+  const background = ctx.createLinearGradient(left, top, left + width * .55, top + height);
+  background.addColorStop(0, '#301e46');
+  background.addColorStop(.62, '#52305a');
+  background.addColorStop(1, '#28182f');
+  ctx.fillStyle = background;
+  ctx.fillRect(left, top, width, height);
+  const mood = ctx.createRadialGradient(canvas.width / 2, top + height * .46, 0, canvas.width / 2, top + height * .46, height * .57);
+  mood.addColorStop(0, '#b866b64d');
+  mood.addColorStop(1, '#b866b600');
+  ctx.fillStyle = mood;
+  ctx.fillRect(left, top, width, height);
+  const size = Math.min(width, height) * .66 * recipe.portraitScale / 100 * zoom;
   const crisp = recipe.crispVariant * 100 / (variantCount - 1);
   drawTot(ctx, canvas.width / 2, canvas.height / 2, size, { ...recipe, crisp, build, heightScale }, {
     angle: recipe.tilt * Math.PI / 180, detailed,
@@ -67,11 +79,14 @@ export function initGenerator() {
   const random = document.querySelector('#randomize');
   const undo = document.querySelector('#undo-shuffle');
   const reset = document.querySelector('#reset-factory');
-  const { expression, accessory, crispiness, shape, seasoning, format, portraitScale, tilt, expressionVariant, accessoryVariant, crispVariant } = form.elements;
-  const numbers = [expressionVariant, accessoryVariant, crispVariant];
-  const appearance = [expression, accessory, shape, seasoning];
+  const { eyeStyle, browStyle, mouthStyle, accessory, accessoryColor, accessoryCustomColor, accessorySize, crispiness, shape, seasoning, format, portraitScale, tilt, accessoryVariant, crispVariant } = form.elements;
+  const numbers = [accessoryVariant, crispVariant];
+  const appearance = [eyeStyle, browStyle, mouthStyle, accessory, shape, seasoning];
   const selects = [...appearance, format];
-  const printRanges = [portraitScale, tilt];
+  const features = [...form.querySelectorAll('[data-face-part]')];
+  const colorInputs = [...features.filter((input) => input.type === 'color'), accessoryColor];
+  const ranges = [...features.filter((input) => input.type === 'range'), accessorySize, portraitScale, tilt];
+  const choice = { eyeVariant: 0, browVariant: 0, mouthVariant: 0 };
   const shuffleHistory = [];
   const storageKey = 'tatortot-factory-v1';
   let pending;
@@ -90,9 +105,10 @@ export function initGenerator() {
   initTabs(form);
 
   function readRecipe() {
-    const recipe = Object.fromEntries(selects.map((input) => [input.name, input.value]));
+    const recipe = { ...choice, ...Object.fromEntries([...selects, ...colorInputs].map((input) => [input.name, input.value])) };
     for (const input of numbers) recipe[input.name] = variantIndex(input.value);
-    for (const input of printRanges) recipe[input.name] = Number(input.value);
+    for (const input of ranges) recipe[input.name] = Number(input.value);
+    recipe.accessoryCustomColor = accessoryCustomColor.checked;
     recipe.crisp = recipe.crispVariant * 100 / (variantCount - 1);
     return recipe;
   }
@@ -106,9 +122,16 @@ export function initGenerator() {
       const value = recipe[number.name];
       if (Number.isInteger(value) && value >= 0 && value < variantCount) number.value = value + 1;
     }
-    for (const input of printRanges) {
+    for (const input of ranges) {
       if (Number.isFinite(recipe[input.name])) input.value = recipe[input.name];
     }
+    for (const input of colorInputs) {
+      if (/^#[\da-f]{6}$/i.test(recipe[input.name])) input.value = recipe[input.name];
+    }
+    for (const key of Object.keys(choice)) {
+      if (Number.isInteger(recipe[key])) choice[key] = recipe[key];
+    }
+    if (typeof recipe.accessoryCustomColor === 'boolean') accessoryCustomColor.checked = recipe.accessoryCustomColor;
   }
 
   function remember() {
@@ -117,7 +140,7 @@ export function initGenerator() {
   }
 
   const defaults = readRecipe();
-  try { restore(JSON.parse(sessionStorage.getItem(storageKey))); }
+  try { restore(migrateFace(JSON.parse(sessionStorage.getItem(storageKey)))); }
   catch { /* An unavailable or invalid saved recipe can be ignored. */ }
 
   function render() {
@@ -132,7 +155,17 @@ export function initGenerator() {
       document.querySelector(label).textContent = value + suffix;
       control.setAttribute('aria-valuetext', value + spoken);
     }
-    accessoryVariant.disabled = recipe.accessory === 'none';
+    for (const control of [...features, accessorySize, accessoryColor]) {
+      const unit = control.dataset.unit || '';
+      const output = form.querySelector('output[for="' + control.id + '"]');
+      output.textContent = control.value + unit;
+      if (control.type === 'range') {
+        const spoken = { '%': ' percent', 'px': ' pixels', '°': ' degrees' }[unit] || '';
+        control.setAttribute('aria-valuetext', control.value + spoken);
+      }
+      control.disabled = recipe[(control.dataset.facePart || 'accessory') + (control.dataset.facePart ? 'Style' : '')] === 'none';
+    }
+    accessoryVariant.disabled = accessoryCustomColor.disabled = recipe.accessory === 'none';
     sliders.forEach((slider, i) => {
       slider.disabled = numbers[i].disabled;
       slider.value = variantIndex(numbers[i].value) + 1;
@@ -145,7 +178,7 @@ export function initGenerator() {
       canvas.width = w;
       canvas.height = h;
     }
-    canvas.setAttribute('aria-label', selects.map((select) => select.selectedOptions[0].text).slice(0, 4).join(', ') + ', ' + rounded + '% crispy');
+    canvas.setAttribute('aria-label', 'Custom tot with ' + selects.slice(0, 4).map((select) => select.selectedOptions[0].text).join(', ') + ' on a violet backdrop');
     drawPortrait(canvas, recipe, false);
   }
 
@@ -160,6 +193,8 @@ export function initGenerator() {
   form.addEventListener('submit', (event) => event.preventDefault());
   form.addEventListener('input', (event) => {
     if (event.target === crispiness) crispVariant.value = Math.round(Number(crispiness.value) / 100 * (variantCount - 1)) + 1;
+    if (event.target.dataset.facePart) choice[event.target.dataset.facePart + 'Variant'] = -1;
+    if (event.target === accessoryColor) accessoryCustomColor.checked = true;
     note.textContent = '';
     queueRender();
   });
@@ -179,6 +214,10 @@ export function initGenerator() {
     for (const input of numbers) {
       const step = 1 + Math.floor(Math.random() * (variantCount - 1));
       input.value = (variantIndex(input.value) + step) % variantCount + 1;
+    }
+    for (const part of ['eye', 'brow', 'mouth']) {
+      const variant = Math.floor(Math.random() * variantCount);
+      restore({ ...featureVariant(part, variant), [part + 'Variant']: variant });
     }
     render();
     remember();
@@ -218,7 +257,7 @@ export function initGenerator() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'tatortot-' + recipe.expression + '.jpeg';
+      link.download = 'tatortot-' + recipe.eyeStyle + '-' + recipe.mouthStyle + '.jpeg';
       form.append(link);
       link.click();
       link.remove();
@@ -233,7 +272,9 @@ export function initGenerator() {
     }
   });
   const settings = {
-    expression: { key: 'expression', control: expression, title: 'Expressions', variants: variantCount, variantKey: 'expressionVariant' },
+    eyeStyle: { key: 'eyeStyle', control: eyeStyle, title: 'Eyes', variants: variantCount, variantKey: 'eyeVariant', part: 'eye' },
+    browStyle: { key: 'browStyle', control: browStyle, title: 'Eyebrows', variants: variantCount, variantKey: 'browVariant', part: 'brow' },
+    mouthStyle: { key: 'mouthStyle', control: mouthStyle, title: 'Mouths', variants: variantCount, variantKey: 'mouthVariant', part: 'mouth' },
     accessory: { key: 'accessory', control: accessory, title: 'Accessories', variants: variantCount, variantKey: 'accessoryVariant' },
     crispVariant: { key: 'crispVariant', title: 'Crispiness', variants: variantCount, variantKey: 'crispVariant' },
     shape: { key: 'shape', control: shape, title: 'Shapes' },
@@ -242,11 +283,15 @@ export function initGenerator() {
   };
   initStyleLibrary({
     form, settings, ready: artReady, readRecipe,
-    paintPreview: (target, recipe) => drawPortrait(target, recipe, false),
+    paintPreview: (target, recipe, setting) => {
+      const preset = setting.part ? featureVariant(setting.part, recipe[setting.variantKey]) : {};
+      drawPortrait(target, { ...recipe, ...preset }, false, setting.part ? 1.35 : 1);
+    },
     applyStyle(key, value, variant) {
       const setting = settings[key];
       if (setting.control) setting.control.value = value;
-      if (setting.variantKey && variant !== undefined) form.elements[setting.variantKey].value = variant + 1;
+      if (setting.part) restore({ ...featureVariant(setting.part, variant), [setting.variantKey]: variant });
+      else if (setting.variantKey && variant !== undefined) form.elements[setting.variantKey].value = variant + 1;
       render();
       remember();
       note.textContent = (setting.control?.selectedOptions[0].text || 'Crispiness') + (variant && value !== 'none' ? ' · Variant ' + (variant + 1) : '') + ' applied.';

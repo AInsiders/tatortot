@@ -149,10 +149,11 @@ async function inspectDownload(page) {
   }, bytes.toString('base64'));
 }
 
-test('Factory exports a centered tot on plain white in all three print formats', async ({ page }) => {
+test('Factory exports a centered tot on its violet backdrop in all three print formats', async ({ page }) => {
   await page.goto('./factory/');
   await expect(page.locator('#generator-canvas')).toHaveAttribute('data-ready');
-  await page.getByRole('combobox', { name: 'Expression' }).selectOption('existential');
+  await page.getByRole('combobox', { name: 'Eye style' }).selectOption('oval');
+  await page.getByRole('tab', { name: 'Gear', exact: true }).click();
   await page.getByRole('combobox', { name: 'Accessory' }).selectOption('cap');
   await page.getByRole('tab', { name: 'Finish' }).click();
   await page.getByRole('combobox', { name: 'Shape' }).selectOption('barrel');
@@ -160,13 +161,13 @@ test('Factory exports a centered tot on plain white in all three print formats',
   await page.getByRole('slider', { name: 'Crispiness', exact: true }).fill('95');
   await expect(page.locator('#crisp-value')).toHaveText('95%');
   await page.getByRole('tab', { name: 'Print' }).click();
-  await page.getByLabel('Tilt').fill('15');
+  await page.getByRole('slider', { name: 'Tilt', exact: true }).fill('15');
   await page.getByLabel('Tot size').fill('110');
   for (const [format, size] of [['square', [1536, 1536]], ['portrait', [1200, 1800]], ['landscape', [1800, 1200]]]) {
     await page.getByLabel('Print size').selectOption(format);
     const image = await inspectDownload(page);
     expect(image.size).toEqual(size);
-    expect(image.edges.every((pixel) => pixel.every((channel) => channel >= 251))).toBe(true);
+    expect(image.edges.every(([r, g, b, a]) => b > r + 4 && r > g && b < 155 && a === 255)).toBe(true);
     expect(image.center[0]).toBeGreaterThan(image.center[2] + 35);
   }
   await expect(page.locator('#generator-status')).toContainText('JPEG downloaded');
@@ -179,9 +180,12 @@ test('Factory variants, tabs, shuffle, undo and reset work on mobile', async ({ 
   await page.goto('./factory/');
   const canvas = page.locator('#generator-canvas');
   await expect(canvas).toHaveAttribute('data-ready');
-  const face = page.getByRole('tab', { name: 'Face & gear' });
+  const face = page.getByRole('tab', { name: 'Face', exact: true });
+  const gear = page.getByRole('tab', { name: 'Gear', exact: true });
   const finish = page.getByRole('tab', { name: 'Finish' });
   await face.press('ArrowRight');
+  await expect(gear).toBeFocused();
+  await gear.press('ArrowRight');
   await expect(finish).toBeFocused();
   await expect(finish).toHaveAttribute('aria-selected', 'true');
   const frame = () => canvas.evaluate((el) => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(el.toDataURL('image/webp', .5))))));
@@ -195,17 +199,18 @@ test('Factory variants, tabs, shuffle, undo and reset work on mobile', async ({ 
   await page.getByRole('slider', { name: 'Browse crispiness styles' }).fill('1024');
   await expect(page.locator('#crisp-value')).toHaveText('100%');
   await finish.press('ArrowLeft');
-  await page.getByText('Fine-tune the face and gear').click();
+  await page.getByText('Fine-tune the accessory').click();
   await expect(page.getByLabel('Accessory variant')).toBeDisabled();
   await page.getByRole('combobox', { name: 'Accessory' }).selectOption('headphones');
   await page.getByRole('slider', { name: 'Browse accessory styles' }).fill('1001');
   await expect(page.getByLabel('Accessory variant')).toHaveValue('1001');
-  await page.getByLabel('Expression variant').fill('451');
-  await expect(page.getByRole('slider', { name: 'Browse expression styles' })).toHaveValue('451');
+  await page.getByLabel('Accessory variant').fill('451');
+  await expect(page.getByRole('slider', { name: 'Browse accessory styles' })).toHaveValue('451');
   await page.getByRole('button', { name: 'Shuffle', exact: true }).click();
   await page.getByRole('button', { name: 'Undo shuffle' }).click();
-  await expect(page.getByLabel('Expression variant')).toHaveValue('451');
+  await expect(page.getByLabel('Accessory variant')).toHaveValue('451');
   await page.reload();
+  await gear.click();
   await expect(page.getByRole('combobox', { name: 'Accessory' })).toHaveValue('headphones');
   await page.getByRole('button', { name: 'Reset', exact: true }).click();
   await expect(page.getByRole('combobox', { name: 'Accessory' })).toHaveValue('none');
@@ -243,6 +248,7 @@ test('the preview library shows accessory families and lets mobile visitors jump
   const context = await browser.newContext({baseURL, viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true, reducedMotion: 'reduce'});
   const page = await context.newPage();
   await page.goto('./factory/');
+  await page.getByRole('tab', { name: 'Gear', exact: true }).tap();
   const open = page.getByRole('button', { name: 'Browse previews for accessory' });
   await open.tap();
   const dialog = page.getByRole('dialog', { name: 'Accessories' });
@@ -262,16 +268,55 @@ test('the preview library shows accessory families and lets mobile visitors jump
   await expect(dialog).toBeHidden();
   await expect(open).toBeFocused();
   await expect(page.getByRole('combobox', { name: 'Accessory' })).toHaveValue('goggles');
-  await page.getByText('Fine-tune the face and gear').tap();
+  await page.getByText('Fine-tune the accessory').tap();
   await expect(page.getByLabel('Accessory variant')).toHaveValue('1024');
-  await page.getByRole('button', { name: 'Browse previews for expression' }).tap();
-  const expressions = page.getByRole('dialog', { name: 'Expressions' });
-  await expect(expressions.getByText('11,264 variants')).toBeVisible();
-  await expressions.getByRole('button', { name: 'Smug', exact: true }).tap();
-  await expect(page.getByRole('combobox', { name: 'Expression' })).toHaveValue('smug');
+  await page.getByRole('tab', { name: 'Face', exact: true }).tap();
+  await page.getByRole('button', { name: 'Browse previews for eyes' }).tap();
+  const eyes = page.getByRole('dialog', { name: 'Eyes' });
+  await expect(eyes.getByText('9,216 variants')).toBeVisible();
+  await eyes.getByRole('button', { name: 'Starry', exact: true }).tap();
+  await expect(page.getByRole('combobox', { name: 'Eye style' })).toHaveValue('sparkle');
   await page.getByRole('tab', { name: 'Finish' }).tap();
   await page.getByRole('button', { name: 'Browse previews for seasoning' }).tap();
   await page.getByRole('button', { name: 'Garden herbs', exact: true }).tap();
   await expect(page.getByRole('combobox', { name: 'Seasoning' })).toHaveValue('herb');
   await context.close();
+});
+
+test('face parts have independent styles, color and size controls with live previews', async ({ page }) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await page.goto('./factory/');
+  const canvas = page.locator('#generator-canvas');
+  await expect(canvas).toHaveAttribute('data-ready');
+  const frame = () => canvas.evaluate((node) => node.toDataURL());
+  const initial = await frame();
+  await page.locator('#eye-style').selectOption('spiral');
+  await page.locator('#eye-color').fill('#00aaff');
+  await page.locator('#eye-size').fill('125');
+  await expect.poll(frame).not.toBe(initial);
+  const eyes = await frame();
+  await page.getByText('Eyebrows', { exact: true }).click();
+  await page.locator('#brow-style').selectOption('dots');
+  await page.locator('#brow-color').fill('#b81464');
+  await page.locator('#brow-size').fill('133');
+  await expect.poll(frame).not.toBe(eyes);
+  const brows = await frame();
+  await page.getByText('Mouth', { exact: true }).click();
+  await page.locator('#mouth-style').selectOption('yell');
+  await page.locator('#mouth-color').fill('#16234c');
+  await page.locator('#mouth-size').fill('80');
+  await expect.poll(frame).not.toBe(brows);
+  await expect(page.locator('#eye-color')).toHaveValue('#00aaff');
+  await expect(page.locator('#brow-color')).toHaveValue('#b81464');
+  await page.reload();
+  await expect(page.locator('#eye-size')).toHaveValue('125');
+  await expect(page.locator('#brow-size')).toHaveValue('133');
+  await expect(page.locator('#mouth-color')).toHaveValue('#16234c');
+  await page.getByRole('tab', { name: 'Gear', exact: true }).click();
+  await page.locator('#accessory').selectOption('cap');
+  await page.locator('#accessory-color').fill('#18bf82');
+  await expect(page.getByText('Use my gear color')).toBeVisible();
+  await expect(page.locator('[name=accessoryCustomColor]')).toBeChecked();
+  await page.locator('#accessory-size').fill('135');
+  await expect(page.locator('#accessory-size')).toHaveValue('135');
 });

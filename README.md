@@ -24,7 +24,7 @@ The browser suite exercises the 50-word schedule with a controlled clock, portra
 
 ## Tot Factory
 
-Open the editor at `/factory/`. Use **Face & gear** to choose an expression and accessory, **Finish** to change the shape, seasoning and crispiness, and **Print** for framing and paper format. **Browse previews** shows a thumbnail for each choice. Filter by family or jump to a variant number. The library includes 13,312 accessory variants, 11,264 expression variants, and 1,024 crispiness levels. The centered JPEG prints on white and is available in a square format or 4 × 6 in either orientation. Changes survive a refresh in the same tab.
+Open the editor at `/factory/`. Choose eyes, eyebrows, and a mouth separately under **Face**. Each section contains its own style previews, color, size, and placement controls. **Gear** holds accessories and their color and size. **Finish** holds shape, seasoning and crispiness, and **Print** holds framing and paper format. The thumbnail library includes 13,312 accessory variants, 25,600 facial-feature presets, and 1,024 crispiness levels. The centered JPEG uses the same violet studio backdrop as the preview and is available in a square format or 4 × 6 in either orientation. Changes survive a refresh in the same tab.
 
 ## The Tot Files
 

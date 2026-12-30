@@ -20,7 +20,7 @@ export function initStyleLibrary({ form, settings, ready, readRecipe, paintPrevi
 
   function range() {
     if (!category.variants || (category.control && !family.value)) return 0;
-    if (category.key === 'accessory' && family.value === 'none') return 1;
+    if (family.value === 'none') return 1;
     return category.variants;
   }
 
@@ -46,13 +46,13 @@ export function initStyleLibrary({ form, settings, ready, readRecipe, paintPrevi
     const options = category.control ? [...category.control.options] : [];
     const previews = available
       ? Array.from({ length: end - start }, (_, i) => ({
-        name: family.value === 'none' ? 'Bare tot' : 'Variant ' + (start + i + 1),
+        name: family.value === 'none' ? family.selectedOptions[0].text : 'Variant ' + (start + i + 1),
         value: family.value,
         variant: start + i,
       }))
       : options.map((option) => ({ name: option.text, value: option.value, variant: category.variants ? 0 : undefined }));
     const familyChoices = !available && category.variants
-      ? options.filter((option) => category.key !== 'accessory' || option.value !== 'none').length * category.variants
+      ? options.filter((option) => option.value !== 'none').length * category.variants
       : 0;
     count.textContent = paged
       ? (start + 1) + '–' + end + ' of ' + available.toLocaleString()
@@ -75,13 +75,13 @@ export function initStyleLibrary({ form, settings, ready, readRecipe, paintPrevi
       const sample = { ...baseRecipe };
       if (category.control) sample[category.key] = value;
       if (variant !== undefined) sample[category.variantKey] = variant;
-      if (category.key === 'expression') sample.accessory = 'none';
+      if (category.part) sample.accessory = 'none';
       if (category.key !== 'format') sample.format = 'square';
       return { canvas, sample };
     });
     function paintBatch() {
       if (!dialog.open || current !== revision) return;
-      for (const { canvas, sample } of jobs.splice(0, 4)) paintPreview(canvas, sample);
+      for (const { canvas, sample } of jobs.splice(0, 4)) paintPreview(canvas, sample, category);
       if (jobs.length) handles = requestAnimationFrame(paintBatch);
     }
     ready.then(() => {
