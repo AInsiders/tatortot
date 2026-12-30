@@ -2,6 +2,7 @@ import { variantAxes, variantCount } from './variants.js';
 
 const compactArtwork = matchMedia('(max-width: 650px)').matches;
 const bodyImage = new Image();
+bodyImage.crossOrigin = 'anonymous';
 bodyImage.src = import.meta.env.BASE_URL + (compactArtwork ? 'tot-body-mobile.webp' : 'tot-body.webp');
 let decoded = false;
 export const artReady = bodyImage.decode().catch(() => {}).then(() => { decoded = true; });
@@ -13,6 +14,7 @@ export function loadDetailedArt() {
   if (!compactArtwork) return artReady;
   if (!detailedReady) {
     detailedBody = new Image();
+    detailedBody.crossOrigin = 'anonymous';
     detailedBody.src = import.meta.env.BASE_URL + 'tot-body.webp';
     detailedReady = detailedBody.decode().catch(() => {});
   }

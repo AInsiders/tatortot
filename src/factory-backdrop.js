@@ -16,13 +16,14 @@ function textureName(detailed) {
 }
 
 export function factoryTextureUrl(detailed = false) {
-  return import.meta.env.BASE_URL + textureName(detailed);
+  return new URL(import.meta.env.BASE_URL + textureName(detailed), document.baseURI).href;
 }
 
 export function loadFactoryBackdrop(detailed = false) {
   const name = textureName(detailed);
   if (!textures.has(name)) {
     const image = new Image();
+    image.crossOrigin = 'anonymous';
     image.src = factoryTextureUrl(detailed);
     textures.set(name, { image, ready: image.decode().then(() => true, () => false) });
   }
