@@ -35,7 +35,7 @@
 .article-note h2 { font-size: 1.33rem; margin-bottom: 7px; }
 .article-source { margin-top: 14px; color: #c9b4d5; font-size: .8rem; }
 .article-next { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 25px; }
-.archive-card { min-height: clamp(190px,29vw,325px); border: 1px solid #89567b; border-radius: 15px; padding: 20px; display: grid; align-content: center; justify-items: center; text-align: center; color: #ffedf4; background: radial-gradient(ellipse at 52% 56%,#633854,transparent 71%), repeating-linear-gradient(90deg,#d896bb0e 0 1px,transparent 1px 30px),#261725; }
+.archive-card { min-height: clamp(190px,29vw,325px); border: 1px solid #89567b; border-radius: 15px; padding: 20px; display: grid; align-content: center; justify-items: center; text-align: center; color: #ffedf4; background: radial-gradient(ellipse at 52% 56%,#633854,transparent 71%),#261725; }
 .archive-card > span { color: #e7aac9; font: 500 .70rem/1.2 var(--mono); letter-spacing: .18em; }
 .archive-card strong { font: 700 clamp(4.6rem,11vw,10rem)/1.02 var(--display); letter-spacing: -.08em; color: #f2b3d1; }
 .archive-card p { max-width: 240px; color: #e8c9dc; font-size: .88rem; }
@@ -45,7 +45,7 @@
 .history-list :is(time,.timeline-date) { color: #dcb6fa; font: 500 clamp(.78rem,1.3vw,.99rem)/1.3 var(--mono); }
 .history-list h3 { color: #f0e4f9; font-size: clamp(1.05rem,1.7vw,1.35rem); line-height: 1.25; margin-bottom: 4px; }
 .history-list p { font-size: .93rem; }
-.science-art { display: grid; place-items: center; isolation: isolate; background: radial-gradient(ellipse at 51% 54%,#654287,transparent 65%), repeating-linear-gradient(0deg,#d09aff15 0 1px,transparent 1px 25px), repeating-linear-gradient(90deg,#d09aff15 0 1px,transparent 1px 25px),#251830; }
+.science-art { display: grid; place-items: center; isolation: isolate; background: radial-gradient(ellipse at 51% 54%,#654287,transparent 65%),radial-gradient(ellipse at 72% 91%,#572849,transparent 48%),#251830; }
 .science-art::before, .science-art::after { position: absolute; content: ''; z-index: -1; width: 66%; height: 78%; border-radius: 50%; border: 1px dashed #e4b1f9a8; transform: rotate(-15deg); }
 .science-art::after { height: 34%; border-style: solid; box-shadow: 0 0 14px #c98cfa49; width: 80%; }
 .science-art img { position: absolute; top: 50%; left: 50%; width: auto; height: 77%; max-width: 70%; object-fit: contain; transform: translate(-50%,-50%) rotate(-11deg) scaleX(1.2); filter: drop-shadow(0 17px 23px #100917a8); }

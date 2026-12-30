@@ -81,6 +81,7 @@ export function initHero() {
     if (!withEffects) return;
     hero.setAttribute('data-reveal', '');
     announcement.textContent = 'Show Me Your Tots.';
+    queueSpudnikView();
     if (visible && scroll < height * .7 && !document.hidden) {
       requestAnimationFrame(() => {
         if (revealStart !== undefined || reducedMotion()) return;
@@ -208,10 +209,14 @@ export function initHero() {
     const canvas = document.createElement('canvas');
     canvas.width = layer === 'main' ? 480 : 156;
     canvas.height = canvas.width * 1.2;
+    canvas.className = 'hero-2d';
     canvas.setAttribute('aria-hidden', 'true');
-    button.append(canvas);
+    const figure = document.createElement('span');
+    figure.className = 'hero-figure';
+    figure.append(canvas);
+    button.append(figure);
     foreground.append(button);
-    const character = { x, y, tilt, layer, tot, button, canvas, ctx: canvas.getContext('2d'), dx: 0, dy: 0, vx: 0, vy: 0, followX: 0, followY: 0, surprise: 0, activated: 0, clicks: 0, gold: false, drag: null };
+    const character = { x, y, tilt, layer, tot, button, figure, canvas, ctx: canvas.getContext('2d'), dx: 0, dy: 0, vx: 0, vy: 0, followX: 0, followY: 0, surprise: 0, activated: 0, clicks: 0, gold: false, drag: null };
     button.addEventListener('pointerdown', (event) => {
       if (event.button !== 0 || character.drag) return;
       character.drag = { id: event.pointerId, x: event.clientX, y: event.clientY, sx: event.clientX, sy: event.clientY, dx: character.dx, dy: character.dy, at: performance.now(), vx: 0, vy: 0, moved: false };
@@ -283,6 +288,34 @@ export function initHero() {
   });
 
   const mainSpecimen = characters[0];
+  let viewRequested = false;
+  function queueSpudnikView() {
+    const network = navigator.connection;
+    if (viewRequested || !visible || reducedMotion() || document.hidden ||
+        network?.saveData || /(^|-)2g$/.test(network?.effectiveType || '') ||
+        (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 3)) return;
+    viewRequested = true;
+    const load = async () => {
+      if (!visible || reducedMotion() || document.hidden) {
+        viewRequested = false;
+        return;
+      }
+      try {
+        const { createSpudnikView } = await import('./hero-3d.js');
+        mainSpecimen.render3d = await createSpudnikView(mainSpecimen.figure, () => {
+          mainSpecimen.render3d = null;
+          delete mainSpecimen.button.dataset.model;
+          paintCharacters(performance.now(), 0, true);
+        });
+        paintCharacters(performance.now(), 0, true);
+      } catch {
+        // Keep the lightweight portrait and all interactions if WebGL is unavailable.
+      }
+    };
+    if ('requestIdleCallback' in window) window.requestIdleCallback(load, { timeout: 1200 });
+    else window.setTimeout(load, 150);
+  }
+
   function paintCharacters(now, dt, redraw) {
     const bounds = chamber.getBoundingClientRect();
     if (dt) {
@@ -290,8 +323,12 @@ export function initHero() {
       const targetY = pointer.active ? clamp((pointer.y - height / 2) / height, .55) : 0;
       driftX += (targetX - driftX) * .085 * dt;
       driftY += (targetY - driftY) * .085 * dt;
-      hero.style.setProperty('--grid-x', (driftX * 19).toFixed(2) + 'px');
-      hero.style.setProperty('--grid-y', (driftY * 13 - scroll * .017).toFixed(2) + 'px');
+      hero.style.setProperty('--bloom-x', (driftX * 15).toFixed(2) + 'px');
+      hero.style.setProperty('--bloom-y', (driftY * 11 - scroll * .024).toFixed(2) + 'px');
+      hero.style.setProperty('--reflection-x', (driftX * 27).toFixed(2) + 'px');
+      hero.style.setProperty('--reflection-y', (driftY * 17 + scroll * .04).toFixed(2) + 'px');
+      hero.style.setProperty('--haze-x', (driftX * 57).toFixed(2) + 'px');
+      hero.style.setProperty('--haze-y', (driftY * 34 + scroll * .115).toFixed(2) + 'px');
       hero.style.setProperty('--diagram-x', (driftX * 25).toFixed(2) + 'px');
       hero.style.setProperty('--diagram-y', (driftY * 17 + scroll * .028).toFixed(2) + 'px');
       if (characters[5] && !escapeDone && now > 22500 && scroll < height * .4) {
@@ -325,18 +362,25 @@ export function initHero() {
       const chaseY = chase ? clamp((chase.y - targetY - scroll) * .14, 33) : 0;
       c.followX += (trackedX + chaseX - c.followX) * Math.min(1, .075 * dt);
       c.followY += (trackedY + chaseY - c.followY) * Math.min(1, .075 * dt);
-      const x = c.dx + living * (driftX * 35 * depth + Math.cos(phase * .7) * 5 + c.followX);
-      const y = c.dy + living * (driftY * 24 * depth + Math.sin(phase) * (c === mainSpecimen ? 11 : 8) + scroll * .07 * depth + c.followY);
+      const x = living * (driftX * 35 * depth + Math.cos(phase * .7) * 5 + c.followX);
+      const y = living * (driftY * 24 * depth + Math.sin(phase) * (c === mainSpecimen ? 11 : 8) + scroll * .07 * depth + c.followY);
       const since = now - c.activated;
       const twirlTime = c.activated && since < 730 ? since : (now + 3200) % 10300;
       const spin = index === 2 && twirlTime < 730 ? Math.sin(twirlTime / 730 * Math.PI) * 55 : 0;
       const bounce = c.activated && since < 660 ? Math.sin(since / 660 * Math.PI) * .13 : 0;
-      c.button.style.transform = 'translate(-50%,-50%) translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) rotate(' + (c.tilt + living * (Math.cos(phase) * 5 + spin)).toFixed(2) + 'deg) scale(' + (1 + bounce * living).toFixed(3) + ')';
+      c.button.style.transform = 'translate(-50%,-50%) translate(' + c.dx.toFixed(2) + 'px,' + c.dy.toFixed(2) + 'px)';
+      c.figure.style.transform = 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) rotate(' + (c.tilt + living * (Math.cos(phase) * 5 + spin)).toFixed(2) + 'deg) scale(' + (1 + bounce * living).toFixed(3) + ')';
       if (!redraw) return;
       const blink = living ? blinkAt(now, index) : 0;
       const surprise = now < c.surprise || startled;
       const lookX = pointer.active ? clamp(dx / 230, .85) : Math.cos(phase * .7) * .22 * living;
       const lookY = pointer.active ? clamp(dy / 200, .85) : Math.sin(phase) * .15 * living;
+      if (c.render3d && !c.gold) {
+        c.render3d({ now, lookX, lookY, blink, surprise, dragX: c.dx, pushX: c.vx, still: !living });
+        c.button.dataset.model = 'ready';
+        return;
+      }
+      delete c.button.dataset.model;
       // The CSS transform keeps moving. Repaint the texture only when a facial
       // feature has moved a visible distance or the character spins.
       const step = c === mainSpecimen ? 40 : 12;
@@ -394,20 +438,29 @@ export function initHero() {
       waves = [];
       bursts = [];
       driftX = driftY = 0;
-      for (const prop of ['--grid-x','--grid-y','--diagram-x','--diagram-y']) hero.style.removeProperty(prop);
+      for (const layer of ['bloom', 'reflection', 'haze', 'diagram']) {
+        hero.style.removeProperty(`--${layer}-x`);
+        hero.style.removeProperty(`--${layer}-y`);
+      }
       drawParticles(0, 0);
       paintCharacters(performance.now(), 0, true);
-    } else schedule();
+    } else {
+      if (hero.hasAttribute('data-settled')) queueSpudnikView();
+      schedule();
+    }
   });
   const visibility = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    if (visible) schedule();
+    visible = entry.intersectionRatio >= .16;
+    if (visible) {
+      if (hero.hasAttribute('data-settled')) queueSpudnikView();
+      schedule();
+    }
     else {
       cancelAnimationFrame(next);
       next = undefined;
       lastFrame = 0;
     }
-  });
+  }, { threshold: .16 });
   visibility.observe(hero);
   document.addEventListener('visibilitychange', () => { updateWord(); schedule(); });
   new ResizeObserver(resize).observe(hero);

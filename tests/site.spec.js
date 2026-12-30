@@ -121,6 +121,25 @@ test('site settings persist across the separate pages', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-solid');
 });
 
+test('the Explore cue brings its heading and links into view on tall and compact screens', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [width, height] of [[390, 844], [1440, 960], [320, 568]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('./');
+    const cue = page.getByRole('link', { name: 'Scroll to explore' });
+    await cue.press('Enter');
+    await expect(page).toHaveURL(/#explore$/);
+    await expect(page.locator('#explore')).toBeFocused();
+    await expect.poll(async () => {
+      const section = await page.locator('#explore').boundingBox();
+      return section?.y;
+    }).toBeLessThanOrEqual(100);
+    await expect(page.locator('#explore-title')).toBeInViewport();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#explore').getByRole('link', { name: /Tot Factory/ })).toBeFocused();
+  }
+});
+
 test('legacy editor, roster and reference links still take you to their new pages', async ({ page }) => {
   for (const [anchor, route] of [['generator', 'factory'], ['tots', 'tots'], ['guide', 'files'], ['about', 'about']]) {
     await page.goto('./#' + anchor);

@@ -40,6 +40,20 @@ Vite builds a plain HTML, CSS, and JavaScript site. Canvas draws the animated to
 
 The self-hosted fonts use the SIL Open Font License. [Inter](public/licenses/inter.txt), [Space Grotesk](public/licenses/space-grotesk.txt), [IBM Plex Mono](public/licenses/ibm-plex-mono.txt).
 
+### Spudnik's 3D scene
+
+The homepage loads a Blender-built Spudnik after the title reveal on supported devices. A small WebGL canvas turns the character toward the pointer, tracks its gaze, blinks, and swings the antenna. Visitors using reduced motion or a limited connection can use the lightweight portrait. Offscreen animation pauses.
+
+- [Editable Blender scene](art/spudnik.blend) includes the original crust mesh, lighting and a six-second hover and blink loop.
+- [Animated FBX for Spline](art/spudnik-spline.fbx) includes the model and baked transforms. Import it with **Open / Import** in Spline. [Spline import guide](https://docs.spline.design/importing-content/how-to-import-content)
+- [Blender build script](scripts/build-spudnik.py) regenerates the model using the original site texture. The browser loads the Meshopt and WebP optimized [GLB](public/spudnik.glb). The playable site does not need a Spline account.
+
+```sh
+blender --background --python scripts/build-spudnik.py -- --glb spudnik-source.glb --blend art/spudnik.blend --fbx art/spudnik-spline.fbx
+npx @gltf-transform/cli webp spudnik-source.glb spudnik-textured.glb --quality 85
+npx @gltf-transform/cli meshopt spudnik-textured.glb public/spudnik.glb --level medium
+```
+
 The [specimen body](public/tot-body.webp) and [phone-size version](public/tot-body-mobile.webp) use original artwork from the built-in ImageGen tool. Its alpha was preserved when cropping and encoding it as WebP. The faces, accessories, marks, lighting diagrams, and animations were drawn for this site.
 
 <details>

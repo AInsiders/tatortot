@@ -11,7 +11,8 @@
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.2",
     "@fontsource-variable/space-grotesk": "^6.0.2",
-    "@fontsource/ibm-plex-mono": "^6.0.2"
+    "@fontsource/ibm-plex-mono": "^6.0.2",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

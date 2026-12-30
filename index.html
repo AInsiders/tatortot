@@ -30,8 +30,12 @@
     <main id="main" tabindex="-1">
       <section class="hero" id="lab" data-solo aria-labelledby="hero-title">
         <div class="scene" aria-hidden="true">
-          <div class="scene-light"></div><div class="scene-grid"></div><div class="scene-floor"></div>
-          <div class="scene-vignette"></div><canvas id="hero-particles"></canvas>
+          <div class="scene-light"></div>
+          <div class="scene-bloom"></div>
+          <div class="scene-reflection"></div>
+          <canvas id="hero-particles"></canvas>
+          <div class="scene-haze"></div>
+          <div class="scene-vignette"></div>
         </div>
         <div class="hero-inner width">
           <div class="hero-copy">
@@ -49,7 +53,6 @@
               </defs>
               <circle cx="381" cy="333" r="235" stroke="#b778ff" stroke-opacity=".15" fill="none" stroke-dasharray="1 7"/>
               <circle cx="381" cy="333" r="206" stroke="#b778ff" stroke-opacity=".12" fill="none"/>
-              <path d="M175 333h412M381 120v432" stroke="#b778ff" stroke-opacity=".15" stroke-dasharray="4 8"/>
               <path d="M260 180a195 195 0 0 1 250 21m26 295a205 205 0 0 1-255 27" stroke="#d88bff" stroke-opacity=".35" fill="none"/>
               <path d="M191 236h46l38 38h27m266 123h-37l-43 43h-15" stroke="#b78bff" stroke-opacity=".58" fill="none"/>
               <path d="M186 236h5m377 161h12m-21-180v16m-8-8h16m-347 228v12m-6-6h12" stroke="#d797ff" stroke-opacity=".8" fill="none"/>
@@ -73,7 +76,7 @@
           <div class="hero-message" id="hero-message" aria-hidden="true"></div>
         </div>
       </section>
-      <section class="site-section directory-section" id="explore" aria-labelledby="explore-title">
+      <section class="site-section directory-section" id="explore" aria-labelledby="explore-title" tabindex="-1">
         <div class="width">
           <div class="section-heading"><h2 id="explore-title">Explore TatorTot<span>.</span></h2></div>
           <div class="guide-grid">
