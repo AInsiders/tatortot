@@ -78,6 +78,10 @@ test('landscape navigation fits, follows the keyboard, and keeps the active link
   await expect(page.locator('#generator-title')).toBeInViewport();
   await menu.press('Enter');
   await expect(nav.getByText('Factory')).toHaveAttribute('aria-current', 'page');
+  await menu.press('Escape');
+  const credit = page.getByRole('contentinfo').getByText('© 2027 Zack', { exact: true });
+  await credit.scrollIntoViewIfNeeded();
+  await expect(credit).toBeInViewport();
 });
 
 test('homepage separates the destinations and retains the featured tot', async ({ page }) => {
@@ -99,6 +103,9 @@ test('homepage separates the destinations and retains the featured tot', async (
   await expect(page.locator('#dossier')).toContainText('EXISTENTIAL AUDIT OPEN');
   await page.getByRole('navigation', { name: 'Main' }).getByText('About').click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Big questions.');
+  const credits = page.getByRole('region', { name: 'Site credits' });
+  await expect(credits.getByRole('term')).toHaveText(['Zack', 'Blake Zimmerman']);
+  await expect(credits.getByRole('definition')).toHaveText(['Owner', 'Web Developer']);
   await page.reload();
   await expect(page).toHaveURL(/\/about\/$/);
 });
@@ -259,6 +266,7 @@ test('automated accessibility checks pass across all eight pages', async ({ page
   for (const route of ['', 'factory/', 'tots/', 'files/', 'about/', 'recipe/', 'history/', 'science/']) {
     await page.goto('./' + route);
     await page.evaluate(() => document.fonts.ready);
+    await expect(page.getByRole('contentinfo').getByText('© 2027 Zack', { exact: true })).toBeVisible();
     const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     expect(scan.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) })), route).toEqual([]);
   }
