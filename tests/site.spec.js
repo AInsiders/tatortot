@@ -106,6 +106,16 @@ test('homepage separates the destinations and retains the featured tot', async (
   const credits = page.getByRole('region', { name: 'Site credits' });
   await expect(credits.getByRole('term')).toHaveText(['Zack', 'Blake Zimmerman']);
   await expect(credits.getByRole('definition')).toHaveText(['Owner', 'Web Developer']);
+  await expect(credits.getByRole('link', { name: 'Blake Zimmerman' })).toHaveAttribute('href', 'https://ainsidersnetwork.com/');
+  const cards = credits.locator('.credit-card');
+  await expect(cards).toHaveCount(2);
+  const [ownerCard, developerCard] = await cards.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()));
+  expect(ownerCard.top).toBe(developerCard.top);
+  expect(ownerCard.right).toBeLessThan(developerCard.left);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const [mobileOwner, mobileDeveloper] = await cards.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()));
+  expect(mobileOwner.left).toBe(mobileDeveloper.left);
+  expect(mobileOwner.bottom).toBeLessThan(mobileDeveloper.top);
   await page.reload();
   await expect(page).toHaveURL(/\/about\/$/);
 });
